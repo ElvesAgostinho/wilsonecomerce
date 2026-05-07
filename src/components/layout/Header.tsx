@@ -1,21 +1,20 @@
 import { Link } from "@tanstack/react-router";
-import { Phone, ShoppingCart, User, Search, Menu, X, LogOut, Clock, Mail } from "lucide-react";
+import { ShoppingCart, User, Search, Menu, X, LogOut, Phone, Mail } from "lucide-react";
 import { useState, useRef, useEffect } from "react";
 import { useCart } from "@/store/cart";
-import { useCategories, useProductSearch } from "@/hooks/useProducts";
+import { useProductSearch } from "@/hooks/useProducts";
 import { useAuth } from "@/hooks/useAuth";
 import { formatKz } from "@/lib/format";
 import { Logo3ADM } from "@/components/Logo3ADM";
 
-const PURPLE = "#6B21A8";
+const P = "#6B21A8";
 const NAVY = "#1A1F6E";
 const GOLD = "#F5C400";
 
 const NAV = [
   { label: "INÍCIO", to: "/" },
-  { label: "PRODUTOS", to: "/produtos" },
-  { label: "SERVIÇOS", to: "/servicos" },
-  { label: "SOBRE", to: "/sobre" },
+  { label: "ÁREAS DE NEGÓCIO", to: "/produtos" },
+  { label: "SOBRE NÓS", to: "/sobre" },
   { label: "CONTACTOS", to: "/contacto" },
 ];
 
@@ -28,72 +27,87 @@ export function Header() {
   const [showResults, setShowResults] = useState(false);
   const searchRef = useRef<HTMLDivElement>(null);
 
-  const { data: categories = [] } = useCategories();
   const { data: searchResults = [] } = useProductSearch(searchQ);
   const { user, profile, isAdmin, signOut } = useAuth();
 
   useEffect(() => {
-    const handler = (e: MouseEvent) => {
+    const h = (e: MouseEvent) => {
       if (searchRef.current && !searchRef.current.contains(e.target as Node)) {
         setShowResults(false);
         setSearchOpen(false);
       }
     };
-    document.addEventListener("mousedown", handler);
-    return () => document.removeEventListener("mousedown", handler);
+    document.addEventListener("mousedown", h);
+    return () => document.removeEventListener("mousedown", h);
   }, []);
 
   return (
-    <header className="sticky top-0 z-50" style={{ boxShadow: "0 2px 16px rgba(107,33,168,0.12)" }}>
+    <header className="sticky top-0 z-50">
 
-      {/* TOP BAR */}
-      <div style={{ background: NAVY }} className="text-white text-xs py-2">
-        <div className="container mx-auto px-4 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-5 flex-wrap">
-            <a href="tel:+244950612310" className="flex items-center gap-1.5 hover:text-yellow-300 transition-colors">
+      {/* ── TOP MICRO BAR — contactos ── */}
+      <div className="hidden md:block text-white text-[11px] py-1.5" style={{ background: NAVY }}>
+        <div className="container mx-auto px-6 flex items-center justify-between">
+          <div className="flex items-center gap-6">
+            <a href="tel:+244950612310" className="flex items-center gap-1.5 hover:opacity-80 transition-opacity">
               <Phone className="w-3 h-3" /> (+244) 950 612 310
             </a>
-            <a href="mailto:comercial@3adm.co.ao" className="hidden sm:flex items-center gap-1.5 hover:text-yellow-300 transition-colors">
+            <a href="mailto:comercial@3adm.co.ao" className="flex items-center gap-1.5 hover:opacity-80 transition-opacity">
               <Mail className="w-3 h-3" /> comercial@3adm.co.ao
             </a>
           </div>
-          <div className="flex items-center gap-1 opacity-60">
-            <Clock className="w-3 h-3" /> 08:00 – 17:00
-          </div>
+          <span className="opacity-60">08:00 – 17:00 · Seg – Sáb</span>
         </div>
       </div>
 
-      {/* MAIN HEADER */}
-      <div className="bg-white border-b" style={{ borderColor: "#EDE9F8" }}>
-        <div className="container mx-auto px-4">
-          <div className="flex items-center h-[68px] gap-4">
+      {/* ── MAIN BAR — SISTEC style, ~70px ── */}
+      <div className="bg-white" style={{ boxShadow: "0 2px 12px rgba(26,31,110,0.10)", borderBottom: "2px solid #EDE9F8" }}>
+        <div className="container mx-auto px-6">
+          <div className="flex items-center h-[70px] gap-6">
 
-            {/* ── LOGO ── */}
-            <Logo3ADM />
+            {/* Logo */}
+            <Logo3ADM size="md" />
 
-            {/* Desktop nav */}
-            <nav className="hidden lg:flex items-stretch h-full ml-6">
+            {/* Diagonal separator — SISTEC style */}
+            <div className="hidden lg:block w-px self-stretch my-3 mx-2 opacity-20" style={{ background: NAVY }} />
+
+            {/* Desktop navigation */}
+            <nav className="hidden lg:flex items-stretch h-full flex-1">
               {NAV.map((item) => (
                 <Link
                   key={item.to}
                   to={item.to}
-                  className="flex items-center px-4 h-full text-sm font-black tracking-wide text-gray-500 hover:text-[#6B21A8] border-b-[3px] border-transparent hover:border-[#F5C400] transition-all"
-                  activeProps={{ style: { color: PURPLE, borderBottomColor: GOLD, borderBottomWidth: "3px" } }}
+                  className="flex items-center px-5 h-full text-[13px] font-bold tracking-wide whitespace-nowrap transition-all relative"
+                  style={{ color: "#444" }}
+                  activeProps={{
+                    style: {
+                      color: "white",
+                      background: `linear-gradient(135deg, ${NAVY}, ${P})`,
+                      fontWeight: 800,
+                    }
+                  }}
+                  inactiveProps={{
+                    onMouseEnter: (e: React.MouseEvent<HTMLElement>) => {
+                      (e.currentTarget as HTMLElement).style.color = P;
+                    },
+                    onMouseLeave: (e: React.MouseEvent<HTMLElement>) => {
+                      (e.currentTarget as HTMLElement).style.color = "#444";
+                    },
+                  }}
                 >
                   {item.label}
                 </Link>
               ))}
             </nav>
 
-            {/* Right actions */}
-            <div className="flex items-center gap-1 ml-auto">
+            {/* Right icons */}
+            <div className="flex items-center gap-1 ml-auto lg:ml-0">
 
               {/* Search */}
               <div ref={searchRef} className="relative">
                 <button
                   onClick={() => setSearchOpen(!searchOpen)}
                   className="p-2.5 hover:bg-purple-50 rounded-xl transition-colors"
-                  style={{ color: PURPLE }}
+                  style={{ color: P }}
                 >
                   <Search className="w-5 h-5" />
                 </button>
@@ -120,7 +134,7 @@ export function Header() {
                             {p.main_image && <img src={p.main_image} alt="" className="w-10 h-10 object-cover rounded-lg" />}
                             <div>
                               <div className="text-sm font-semibold line-clamp-1">{p.name}</div>
-                              <div className="text-xs font-black" style={{ color: PURPLE }}>{formatKz(p.price)}</div>
+                              <div className="text-xs font-black" style={{ color: P }}>{formatKz(p.price)}</div>
                             </div>
                           </Link>
                         ))
@@ -132,7 +146,7 @@ export function Header() {
               {/* Cart */}
               <Link to="/carrinho"
                 className="relative p-2.5 hover:bg-purple-50 rounded-xl transition-colors"
-                style={{ color: PURPLE }}
+                style={{ color: P }}
               >
                 <ShoppingCart className="w-5 h-5" />
                 {count > 0 && (
@@ -145,7 +159,7 @@ export function Header() {
 
               {/* Auth */}
               {user ? (
-                <div className="hidden sm:flex items-center gap-1">
+                <div className="hidden sm:flex items-center gap-1 ml-1">
                   {isAdmin && (
                     <Link to="/admin"
                       className="text-xs font-black px-3 py-1.5 rounded-lg"
@@ -155,7 +169,7 @@ export function Header() {
                   )}
                   <Link to="/conta"
                     className="flex items-center gap-1.5 px-3 py-1.5 text-sm font-semibold hover:bg-purple-50 rounded-xl"
-                    style={{ color: PURPLE }}>
+                    style={{ color: P }}>
                     <User className="w-4 h-4" />
                     <span className="hidden xl:block">{profile?.full_name?.split(" ")[0]}</span>
                   </Link>
@@ -168,7 +182,7 @@ export function Header() {
               ) : (
                 <Link to="/conta"
                   className="hidden sm:flex text-sm font-black px-5 py-2 rounded-xl text-white hover:opacity-90 transition-all ml-1"
-                  style={{ background: PURPLE }}>
+                  style={{ background: `linear-gradient(135deg, ${NAVY}, ${P})` }}>
                   Entrar
                 </Link>
               )}
@@ -176,8 +190,8 @@ export function Header() {
               {/* Mobile hamburger */}
               <button
                 onClick={() => setOpen(!open)}
-                className="lg:hidden p-2.5 hover:bg-purple-50 rounded-xl"
-                style={{ color: PURPLE }}>
+                className="lg:hidden p-2.5 hover:bg-purple-50 rounded-xl ml-1"
+                style={{ color: P }}>
                 {open ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
               </button>
             </div>
@@ -185,48 +199,29 @@ export function Header() {
         </div>
       </div>
 
-      {/* CATEGORY STRIP */}
-      <div className="hidden lg:block" style={{ background: PURPLE }}>
-        <div className="container mx-auto px-4">
-          <div className="flex items-center overflow-x-auto scrollbar-hide">
-            <span className="text-white/40 text-[10px] font-black px-3 py-2.5 uppercase tracking-widest shrink-0">
-              Categorias:
-            </span>
-            {categories.slice(0, 10).map((c) => (
-              <Link key={c.slug} to="/produtos"
-                className="px-3 py-2.5 text-[11px] font-bold text-white/70 hover:text-white hover:bg-white/10 whitespace-nowrap transition-colors">
-                {c.name}
-              </Link>
-            ))}
-            <Link to="/servicos"
-              className="px-3 py-2.5 text-[11px] font-black whitespace-nowrap ml-auto transition-colors"
-              style={{ color: GOLD }}>
-              SERVIÇOS →
-            </Link>
-          </div>
-        </div>
-      </div>
-
       {/* Mobile menu */}
       {open && (
-        <div className="lg:hidden bg-white border-t" style={{ borderColor: "#EDE9F8" }}>
+        <div className="lg:hidden bg-white border-t shadow-lg" style={{ borderColor: "#EDE9F8" }}>
           {NAV.map((item) => (
             <Link key={item.to} to={item.to} onClick={() => setOpen(false)}
               className="block px-5 py-3.5 border-b text-sm font-black hover:bg-purple-50 transition-colors"
-              style={{ borderColor: "#EDE9F8", color: PURPLE }}>
+              style={{ borderColor: "#F0EDF8", color: NAVY }}>
               {item.label}
             </Link>
           ))}
           <Link to="/carrinho" onClick={() => setOpen(false)}
             className="block px-5 py-3.5 border-b text-sm font-black hover:bg-purple-50"
-            style={{ borderColor: "#EDE9F8", color: PURPLE }}>
-            CARRINHO {count > 0 && `(${count})`}
+            style={{ borderColor: "#F0EDF8", color: P }}>
+            🛒 CARRINHO {count > 0 && `(${count})`}
           </Link>
+          <div className="px-5 py-3 text-xs text-gray-400 border-b" style={{ borderColor: "#F0EDF8" }}>
+            📞 (+244) 950 612 310 · ✉️ comercial@3adm.co.ao
+          </div>
           {user
             ? <button onClick={() => { signOut(); setOpen(false); }}
               className="block w-full text-left px-5 py-3.5 text-sm font-bold text-red-500">Sair</button>
             : <Link to="/conta" onClick={() => setOpen(false)}
-              className="block px-5 py-3.5 text-sm font-black" style={{ color: PURPLE }}>
+              className="block px-5 py-3.5 text-sm font-black" style={{ color: P }}>
               Entrar / Registar
             </Link>
           }

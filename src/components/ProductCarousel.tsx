@@ -6,10 +6,9 @@ import { formatKz } from "@/lib/format";
 
 const P = "#6B21A8";
 const NAVY = "#1A1F6E";
-const GOLD = "#F5C400";
-const AUTO_MS = 3000; // auto-advance every 3 s
-const CARD_W = 256;   // card px width
-const STEP = 1;       // cards per auto-advance
+const CARD_W = 256;
+const GAP = 16;
+const AUTO_MS = 3500; // milliseconds between auto-advance
 
 interface Product {
   id: string;
@@ -27,13 +26,14 @@ interface Props {
 
 export function ProductCarousel({ products, isLoading }: Props) {
   const trackRef = useRef<HTMLDivElement>(null);
-  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  // useRef for paused — avoids stale closure inside setInterval
+  const pausedRef = useRef(false);
   const [canLeft, setCanLeft] = useState(false);
   const [canRight, setCanRight] = useState(true);
-  const [paused, setPaused] = useState(false);
   const { addItem } = useCart();
 
-  /* ── scroll helpers ── */
+  /* ── arrow state ── */
   const updateArrows = useCallback(() => {
     const el = trackRef.current;
     if (!el) return;
@@ -41,86 +41,95 @@ export function ProductCarousel({ products, isLoading }: Props) {
     setCanRight(el.scrollLeft + el.clientWidth < el.scrollWidth - 4);
   }, []);
 
-  const scrollBy = useCallback((cards: number) => {
+  /* ── scroll by N cards ── */
+  const advance = useCallback(() => {
     const el = trackRef.current;
     if (!el) return;
+    const step = CARD_W + GAP;
     const max = el.scrollWidth - el.clientWidth;
-    let next = el.scrollLeft + cards * (CARD_W + 16); // 16 = gap
-    if (next >= max - 2) next = 0;        // wrap around
-    if (next < 0) next = max;
+    const next = el.scrollLeft >= max - 4 ? 0 : el.scrollLeft + step;
     el.scrollTo({ left: next, behavior: "smooth" });
-    setTimeout(updateArrows, 350);
+    setTimeout(updateArrows, 400);
   }, [updateArrows]);
 
-  /* ── auto-play ── */
-  const startTimer = useCallback(() => {
-    if (timerRef.current) clearInterval(timerRef.current);
-    timerRef.current = setInterval(() => {
-      if (!paused) scrollBy(STEP);
+  const goLeft = useCallback(() => {
+    const el = trackRef.current;
+    if (!el) return;
+    const step = CARD_W + GAP;
+    const prev = el.scrollLeft <= 4 ? el.scrollWidth - el.clientWidth : el.scrollLeft - step;
+    el.scrollTo({ left: prev, behavior: "smooth" });
+    setTimeout(updateArrows, 400);
+  }, [updateArrows]);
+
+  /* ── auto-play: pure interval, reads pausedRef (no stale closure) ── */
+  useEffect(() => {
+    intervalRef.current = setInterval(() => {
+      if (!pausedRef.current) advance();
     }, AUTO_MS);
-  }, [paused, scrollBy]);
 
-  useEffect(() => {
-    startTimer();
-    return () => { if (timerRef.current) clearInterval(timerRef.current); };
-  }, [startTimer]);
+    return () => {
+      if (intervalRef.current) clearInterval(intervalRef.current);
+    };
+  }, [advance]); // advance is stable (useCallback with no deps that change)
 
-  /* reset when paused changes */
-  useEffect(() => {
-    if (!paused) startTimer();
-    else if (timerRef.current) clearInterval(timerRef.current);
-  }, [paused, startTimer]);
+  /* ── hover handlers ── */
+  const pause = () => { pausedRef.current = true; };
+  const resume = () => { pausedRef.current = false; };
 
-  const SKELETONS = [1, 2, 3, 4];
+  const SKELETONS = [1, 2, 3, 4, 5];
 
   return (
     <div
       className="relative"
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
+      onMouseEnter={pause}
+      onMouseLeave={resume}
     >
-      {/* LEFT arrow — always visible, dims when at start */}
+      {/* ── LEFT arrow ── */}
       <button
-        onClick={() => scrollBy(-1)}
+        onClick={goLeft}
         aria-label="Anterior"
-        className="absolute left-0 top-1/2 -translate-y-1/2 z-10 w-11 h-11 rounded-full flex items-center justify-center shadow-elevated transition-all -translate-x-4"
-        style={{
-          background: canLeft ? P : "#EDE9F8",
-          color: canLeft ? "white" : "#C0B0D8",
-        }}
+        className="absolute left-0 top-1/2 z-10 flex items-center justify-center w-10 h-10 rounded-full shadow-elevated transition-all -translate-y-1/2 -translate-x-4 hover:scale-110"
+        style={{ background: canLeft ? P : "#EDE9F8", color: canLeft ? "white" : "#C0B0D8" }}
       >
         <ChevronLeft className="w-5 h-5" />
       </button>
 
-      {/* RIGHT arrow */}
+      {/* ── RIGHT arrow ── */}
       <button
-        onClick={() => scrollBy(1)}
+        onClick={advance}
         aria-label="Próximo"
-        className="absolute right-0 top-1/2 -translate-y-1/2 z-10 w-11 h-11 rounded-full flex items-center justify-center shadow-elevated transition-all translate-x-4"
-        style={{
-          background: canRight ? P : "#EDE9F8",
-          color: canRight ? "white" : "#C0B0D8",
-        }}
+        className="absolute right-0 top-1/2 z-10 flex items-center justify-center w-10 h-10 rounded-full shadow-elevated transition-all -translate-y-1/2 translate-x-4 hover:scale-110"
+        style={{ background: canRight ? P : "#EDE9F8", color: canRight ? "white" : "#C0B0D8" }}
       >
         <ChevronRight className="w-5 h-5" />
       </button>
 
-      {/* Track */}
+      {/* ── Track ── */}
       <div
         ref={trackRef}
         onScroll={updateArrows}
-        className="flex gap-4 overflow-x-auto scrollbar-hide px-2 py-4"
+        className="flex overflow-x-auto scrollbar-hide px-2 py-4"
+        style={{ gap: GAP, scrollSnapType: "x mandatory" }}
       >
         {isLoading
           ? SKELETONS.map(i => (
             <div key={i}
-              className="shrink-0 rounded-2xl bg-gradient-to-b from-purple-50 to-gray-100 animate-pulse"
-              style={{ width: CARD_W, height: 330 }}
+              className="shrink-0 rounded-2xl animate-pulse"
+              style={{
+                width: CARD_W, height: 320, flexShrink: 0, scrollSnapAlign: "start",
+                background: "linear-gradient(180deg,#F5F0FF,#EDE9F8)",
+              }}
             />
           ))
           : products.map(p => (
-            <ProductCard key={p.id} product={p} onAdd={() =>
-              addItem({ id: p.id, name: p.name, price: p.price, image: p.main_image ?? "", qty: 1 })} />
+            <ProductCard
+              key={p.id}
+              product={p}
+              onAdd={() => addItem({
+                id: p.id, name: p.name, price: p.price,
+                image: p.main_image ?? "", qty: 1,
+              })}
+            />
           ))
         }
       </div>
@@ -128,31 +137,43 @@ export function ProductCarousel({ products, isLoading }: Props) {
   );
 }
 
-/* ── Individual product card ── */
+/* ─────────────────────────────────────────────────────────────────
+   Individual product card
+───────────────────────────────────────────────────────────────── */
 function ProductCard({ product: p, onAdd }: { product: Product; onAdd: () => void }) {
   return (
     <div
-      className="group shrink-0 bg-white rounded-2xl border flex flex-col overflow-hidden transition-all hover:shadow-elevated hover:-translate-y-1"
-      style={{ width: CARD_W, borderColor: "#EDE9F8" }}
+      className="group shrink-0 bg-white rounded-2xl border flex flex-col overflow-hidden
+                 transition-all duration-300 hover:shadow-elevated hover:-translate-y-1"
+      style={{
+        width: CARD_W, flexShrink: 0, scrollSnapAlign: "start",
+        borderColor: "#EDE9F8",
+      }}
     >
-      {/* Image area */}
+      {/* Image */}
       <Link
         to="/produto/$id"
         params={{ id: p.id }}
-        className="relative overflow-hidden bg-gray-50 flex items-center justify-center"
-        style={{ height: 200 }}
+        className="relative flex items-center justify-center overflow-hidden bg-gray-50"
+        style={{ height: 196 }}
       >
         {p.main_image
-          ? <img src={p.main_image} alt={p.name}
-            className="max-w-full max-h-full object-contain p-4 group-hover:scale-105 transition-transform duration-500" />
-          : <div className="text-gray-300 text-xs text-center">Sem imagem</div>
+          ? <img
+            src={p.main_image}
+            alt={p.name}
+            className="max-w-full max-h-full object-contain p-4 transition-transform duration-500 group-hover:scale-105"
+          />
+          : <div className="text-gray-300 text-xs">Sem imagem</div>
         }
 
-        {/* Hover overlay: heart button — hidden until hover */}
+        {/* Heart — hidden until hover */}
         <button
-          onClick={(e) => e.preventDefault()}
-          aria-label="Adicionar aos favoritos"
-          className="absolute top-3 right-3 w-8 h-8 rounded-full bg-white shadow-card flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-200 hover:scale-110"
+          onClick={e => e.preventDefault()}
+          aria-label="Favorito"
+          className="absolute top-2.5 right-2.5 w-8 h-8 rounded-full bg-white shadow-card
+                     flex items-center justify-center
+                     opacity-0 group-hover:opacity-100
+                     transition-opacity duration-200 hover:scale-110"
           style={{ color: P }}
         >
           <Heart className="w-4 h-4" />
@@ -169,7 +190,8 @@ function ProductCard({ product: p, onAdd }: { product: Product; onAdd: () => voi
         <Link
           to="/produto/$id"
           params={{ id: p.id }}
-          className="text-[13px] font-bold uppercase leading-tight mb-3 hover:underline line-clamp-3 flex-1 text-center"
+          className="text-[12px] font-bold uppercase leading-snug mb-3 hover:underline
+                     line-clamp-3 flex-1 text-center"
           style={{ color: "#0F0B1E" }}
         >
           {p.name}
@@ -182,21 +204,24 @@ function ProductCard({ product: p, onAdd }: { product: Product; onAdd: () => voi
               {formatKz(p.old_price)}
             </div>
           )}
-          <div className="text-base font-black mb-3" style={{ color: NAVY }}>
+          <div className="text-[15px] font-black mb-3" style={{ color: NAVY }}>
             {formatKz(p.price)}
           </div>
 
-          {/* Cart button — hidden until hover */}
-          <button
-            onClick={onAdd}
-            className="w-full flex items-center justify-center gap-2 text-xs font-black py-2.5 rounded-xl text-white opacity-0 group-hover:opacity-100 transition-all duration-200 active:scale-95"
-            style={{ background: `linear-gradient(135deg, ${P}, #8B35C9)` }}
-          >
-            <ShoppingCart className="w-3.5 h-3.5" /> ADICIONAR AO CARRINHO
-          </button>
-
-          {/* Static price line shown when not hovered — keeps height stable */}
-          <div className="h-9 group-hover:hidden" />
+          {/* Cart button — hidden until hover, space reserved */}
+          <div className="relative h-9">
+            <button
+              onClick={onAdd}
+              className="absolute inset-0 w-full flex items-center justify-center gap-1.5
+                         text-[11px] font-black rounded-xl text-white
+                         opacity-0 group-hover:opacity-100
+                         transition-opacity duration-200 active:scale-95"
+              style={{ background: `linear-gradient(135deg, ${P}, #8B35C9)` }}
+            >
+              <ShoppingCart className="w-3.5 h-3.5" />
+              ADICIONAR AO CARRINHO
+            </button>
+          </div>
         </div>
       </div>
     </div>
