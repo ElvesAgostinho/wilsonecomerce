@@ -46,9 +46,9 @@ export function Footer() {
             </p>
             <div className="flex gap-2 flex-wrap">
               {[
-                { Icon: Facebook, href: "#" },
+                { Icon: Linkedin, href: "https://www.linkedin.com/company/3adm-lda/?originalSubdomain=ao" },
+                { Icon: Facebook, href: "https://www.facebook.com/3admcps/" },
                 { Icon: Instagram, href: "#" },
-                { Icon: Linkedin, href: "#" },
                 { Icon: Youtube, href: "#" },
                 { Icon: MessageCircle, href: "https://wa.me/244950612310" },
               ].map(({ Icon, href }, i) => (

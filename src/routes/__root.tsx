@@ -11,7 +11,7 @@ import {
 import appCss from "../styles.css?url";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
-import { FloatingActions } from "@/components/layout/FloatingActions";
+import { ChatWidget } from "@/components/layout/ChatWidget";
 import { Toaster } from "@/components/ui/sonner";
 import { AuthProvider } from "@/hooks/useAuth";
 
@@ -98,7 +98,7 @@ function RootComponent() {
             <Outlet />
           </main>
           <Footer />
-          <FloatingActions />
+          <ChatWidget />
           <Toaster position="top-right" richColors />
         </div>
       </AuthProvider>
