@@ -1,66 +1,122 @@
 import { Link } from "@tanstack/react-router";
 import { Facebook, Instagram, Linkedin, Youtube, MessageCircle, MapPin, Phone, Mail, Clock } from "lucide-react";
-import { categories } from "@/data/catalog";
+import { useCategories } from "@/hooks/useProducts";
+
+const PURPLE = "#3D3A8C";
+const YELLOW = "#F5C400";
 
 export function Footer() {
+  const { data: categories = [] } = useCategories();
+
   return (
-    <footer className="bg-dark text-dark-foreground mt-16">
-      <div className="container mx-auto px-4 py-12 grid md:grid-cols-2 lg:grid-cols-4 gap-8">
-        <div>
-          <div className="flex items-center gap-2 mb-3">
-            <div className="w-9 h-9 rounded-lg bg-gradient-primary flex items-center justify-center font-bold">T</div>
-            <div className="font-bold text-lg">TechStore <span className="text-primary">AO</span></div>
-          </div>
-          <p className="text-sm text-dark-foreground/70 mb-4">A referência número 1 em equipamentos de TI e Redes em Angola. Marcas oficiais, suporte técnico e entrega em todo o país.</p>
-          <div className="flex gap-2">
-            {[Facebook, Instagram, Linkedin, Youtube, MessageCircle].map((Icon, i) => (
-              <a key={i} href="#" className="w-9 h-9 rounded-full bg-white/10 hover:bg-primary flex items-center justify-center transition-colors"><Icon className="w-4 h-4" /></a>
-            ))}
-          </div>
-        </div>
-
-        <div>
-          <h4 className="font-semibold mb-3">Empresa</h4>
-          <ul className="space-y-2 text-sm text-dark-foreground/70">
-            <li><Link to="/contacto" className="hover:text-primary">Sobre nós</Link></li>
-            <li><a href="#" className="hover:text-primary">Carreiras</a></li>
-            <li><Link to="/blog" className="hover:text-primary">Blog técnico</Link></li>
-            <li><Link to="/b2b" className="hover:text-primary">Parcerias B2B</Link></li>
-            <li><a href="#" className="hover:text-primary">Programa de revendedores</a></li>
-          </ul>
-        </div>
-
-        <div>
-          <h4 className="font-semibold mb-3">Categorias</h4>
-          <ul className="space-y-2 text-sm text-dark-foreground/70">
-            {categories.slice(0, 6).map((c) => (
-              <li key={c.slug}><Link to="/produtos" className="hover:text-primary">{c.name}</Link></li>
-            ))}
-          </ul>
-        </div>
-
-        <div>
-          <h4 className="font-semibold mb-3">Contacto</h4>
-          <ul className="space-y-2 text-sm text-dark-foreground/70">
-            <li className="flex gap-2"><MapPin className="w-4 h-4 shrink-0 mt-0.5" /> Talatona, Luanda, Angola</li>
-            <li className="flex gap-2"><Phone className="w-4 h-4 shrink-0 mt-0.5" /> +244 923 000 000</li>
-            <li className="flex gap-2"><MessageCircle className="w-4 h-4 shrink-0 mt-0.5" /> WhatsApp 24/7</li>
-            <li className="flex gap-2"><Mail className="w-4 h-4 shrink-0 mt-0.5" /> geral@techstore.ao</li>
-            <li className="flex gap-2"><Clock className="w-4 h-4 shrink-0 mt-0.5" /> Seg-Sáb · 8h às 18h</li>
-          </ul>
-        </div>
+    <footer>
+      {/* Wave top */}
+      <div style={{ background: PURPLE, lineHeight: 0 }}>
+        <svg viewBox="0 0 1440 48" preserveAspectRatio="none" className="w-full" style={{ display: "block", transform: "rotate(180deg)", height: "48px" }}>
+          <path d="M0 48h1440V24C1200 0 960 48 720 24 480 0 240 48 0 24z" fill="white" />
+        </svg>
       </div>
 
-      <div className="border-t border-white/10">
-        <div className="container mx-auto px-4 py-4 flex flex-col md:flex-row items-center justify-between gap-3 text-xs text-dark-foreground/60">
-          <div className="flex items-center gap-2">
-            <span className="inline-block w-5 h-3.5 bg-gradient-to-b from-[#cc092f] via-[#cc092f] to-[#000000] rounded-sm" />
-            © 2025 TechStore AO · NIF 5417000000 · Feito em Angola
+      <div style={{ background: PURPLE }}>
+        <div className="container mx-auto px-4 pt-4 pb-12 grid md:grid-cols-2 lg:grid-cols-4 gap-10">
+          {/* Brand */}
+          <div>
+            <div className="flex items-center gap-2 mb-4">
+              <div className="w-10 h-10 rounded bg-white flex items-center justify-center">
+                <span className="font-black text-lg" style={{ color: PURPLE }}>W</span>
+              </div>
+              <div className="leading-tight">
+                <div className="font-black text-white text-lg">WILSON</div>
+                <div className="text-[9px] tracking-widest text-white/50 uppercase">Sistemas & Tecnologia</div>
+              </div>
+            </div>
+            <p className="text-sm text-white/60 mb-5 leading-relaxed">
+              A referência número 1 em equipamentos de TI, Redes e Infraestrutura em Angola. Marcas oficiais, suporte técnico e entrega em todo o país.
+            </p>
+            <div className="flex gap-2">
+              {[Facebook, Instagram, Linkedin, Youtube, MessageCircle].map((Icon, i) => (
+                <a key={i} href="#"
+                  className="w-9 h-9 rounded-full flex items-center justify-center transition-all hover:scale-110"
+                  style={{ background: "rgba(255,255,255,0.1)", color: "white" }}
+                  onMouseEnter={(e) => (e.currentTarget.style.background = YELLOW, e.currentTarget.style.color = "#1A1A2E")}
+                  onMouseLeave={(e) => (e.currentTarget.style.background = "rgba(255,255,255,0.1)", e.currentTarget.style.color = "white")}>
+                  <Icon className="w-4 h-4" />
+                </a>
+              ))}
+            </div>
           </div>
-          <div className="flex flex-wrap gap-2 justify-center">
-            {["Cisco Partner", "Ubiquiti Authorized", "Dell Reseller", "HP Business"].map((s) => (
-              <span key={s} className="px-2 py-1 rounded bg-white/10">{s}</span>
-            ))}
+
+          {/* Company */}
+          <div>
+            <h4 className="font-black text-sm uppercase tracking-widest mb-4" style={{ color: YELLOW }}>Empresa</h4>
+            <div className="w-8 h-0.5 mb-4" style={{ background: YELLOW }} />
+            <ul className="space-y-2.5 text-sm text-white/60">
+              {[
+                { l: "Sobre nós", to: "/contacto" },
+                { l: "Áreas de negócio", to: "/b2b" },
+                { l: "Blog técnico", to: "/blog" },
+                { l: "Parcerias B2B", to: "/b2b" },
+                { l: "Marcas parceiras", to: "/marcas" },
+                { l: "Programa de revendedores", to: "/b2b" },
+              ].map(({ l, to }) => (
+                <li key={l}>
+                  <Link to={to} className="hover:text-white transition-colors flex items-center gap-2">
+                    <span style={{ color: YELLOW }}>›</span> {l}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Categories */}
+          <div>
+            <h4 className="font-black text-sm uppercase tracking-widest mb-4" style={{ color: YELLOW }}>Categorias</h4>
+            <div className="w-8 h-0.5 mb-4" style={{ background: YELLOW }} />
+            <ul className="space-y-2.5 text-sm text-white/60">
+              {categories.slice(0, 7).map((c) => (
+                <li key={c.slug}>
+                  <Link to="/produtos" className="hover:text-white transition-colors flex items-center gap-2">
+                    <span style={{ color: YELLOW }}>›</span> {c.name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Contact */}
+          <div>
+            <h4 className="font-black text-sm uppercase tracking-widest mb-4" style={{ color: YELLOW }}>Contacto</h4>
+            <div className="w-8 h-0.5 mb-4" style={{ background: YELLOW }} />
+            <ul className="space-y-3 text-sm text-white/60">
+              {[
+                { Icon: MapPin, t: "Talatona, Luanda, Angola" },
+                { Icon: Phone, t: "+244 222 000 000" },
+                { Icon: Phone, t: "+244 923 000 000" },
+                { Icon: MessageCircle, t: "WhatsApp 24/7" },
+                { Icon: Mail, t: "geral@wilsonecommerce.ao" },
+                { Icon: Clock, t: "Seg–Sáb · 8h às 18h" },
+              ].map(({ Icon, t }, i) => (
+                <li key={i} className="flex items-start gap-2">
+                  <Icon className="w-4 h-4 shrink-0 mt-0.5" style={{ color: YELLOW }} />
+                  <span>{t}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+
+        {/* Bottom bar */}
+        <div style={{ borderTop: "1px solid rgba(255,255,255,0.1)" }}>
+          <div className="container mx-auto px-4 py-5 flex flex-col md:flex-row items-center justify-between gap-3 text-xs text-white/40">
+            <div className="flex items-center gap-2">
+              <span className="inline-block w-5 h-3.5 rounded-sm overflow-hidden" style={{ background: "linear-gradient(to bottom, #cc092f 50%, #000 50%)" }} />
+              © 2025 Wilson Ecommerce · Feito em Angola 🇦🇴
+            </div>
+            <div className="flex flex-wrap gap-2 justify-center">
+              {["Cisco Partner", "Ubiquiti Authorized", "Dell Reseller", "HP Business", "Hikvision Dealer"].map((s) => (
+                <span key={s} className="px-2.5 py-1 rounded text-[11px]" style={{ background: "rgba(245,196,0,0.15)", color: YELLOW }}>{s}</span>
+              ))}
+            </div>
           </div>
         </div>
       </div>
