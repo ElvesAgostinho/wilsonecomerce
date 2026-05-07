@@ -1,5 +1,5 @@
 /**
- * Wilson Ecommerce — useProducts hook
+ * 3ADM — useProducts hook
  * React Query powered hooks for products, categories, and brands
  */
 import { useQuery } from "@tanstack/react-query";
@@ -83,5 +83,14 @@ export function useBlogPosts(limit = 3) {
     queryKey: ["blog", limit],
     queryFn: () => getBlogPosts(limit),
     staleTime: 1000 * 60 * 15,
+  });
+}
+
+// ─── NEW ARRIVALS ─────────────────────────────────────────────
+export function useNewProducts(limit = 12) {
+  return useQuery({
+    queryKey: ["products", "new", limit],
+    queryFn: () => getProducts({ limit, orderBy: "created_at", orderDir: "desc" }),
+    staleTime: 1000 * 60 * 5,
   });
 }
