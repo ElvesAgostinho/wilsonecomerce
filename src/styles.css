@@ -1,0 +1,112 @@
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-dark: var(--primary-dark);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-whatsapp: var(--whatsapp);
+  --color-flash: var(--flash);
+  --color-flash-bg: var(--flash-bg);
+  --color-dark: var(--dark);
+  --color-dark-foreground: var(--dark-foreground);
+}
+
+:root {
+  --radius: 0.625rem;
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.18 0.04 265);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.18 0.04 265);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.18 0.04 265);
+  /* Brand: #1D4ED8 */
+  --primary: oklch(0.49 0.21 264);
+  --primary-foreground: oklch(1 0 0);
+  --primary-dark: oklch(0.4 0.21 264);
+  /* Light gray #F8FAFC */
+  --secondary: oklch(0.98 0.005 248);
+  --secondary-foreground: oklch(0.18 0.04 265);
+  --muted: oklch(0.97 0.005 248);
+  --muted-foreground: oklch(0.5 0.02 257);
+  --accent: oklch(0.95 0.02 264);
+  --accent-foreground: oklch(0.49 0.21 264);
+  --destructive: oklch(0.58 0.24 27);
+  --destructive-foreground: oklch(1 0 0);
+  --border: oklch(0.92 0.01 256);
+  --input: oklch(0.92 0.01 256);
+  --ring: oklch(0.49 0.21 264);
+  --success: oklch(0.65 0.17 150);
+  --success-foreground: oklch(1 0 0);
+  --warning: oklch(0.78 0.16 65);
+  --warning-foreground: oklch(0.2 0.05 65);
+  --whatsapp: oklch(0.7 0.18 152);
+  --flash: oklch(0.7 0.2 50);
+  --flash-bg: oklch(0.97 0.05 70);
+  /* Dark surface #0F172A */
+  --dark: oklch(0.18 0.04 265);
+  --dark-foreground: oklch(0.98 0.005 248);
+
+  --shadow-card: 0 1px 3px 0 oklch(0 0 0 / 0.08), 0 1px 2px -1px oklch(0 0 0 / 0.06);
+  --shadow-elevated: 0 10px 25px -5px oklch(0.49 0.21 264 / 0.15), 0 8px 10px -6px oklch(0 0 0 / 0.08);
+  --gradient-primary: linear-gradient(135deg, oklch(0.49 0.21 264), oklch(0.58 0.2 250));
+  --gradient-dark: linear-gradient(135deg, oklch(0.18 0.04 265), oklch(0.25 0.06 265));
+  --gradient-flash: linear-gradient(90deg, oklch(0.97 0.05 70), oklch(0.95 0.08 50));
+}
+
+@layer base {
+  * { border-color: var(--color-border); }
+  html { scroll-behavior: smooth; }
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+}
+
+@layer utilities {
+  .bg-gradient-primary { background-image: var(--gradient-primary); }
+  .bg-gradient-dark { background-image: var(--gradient-dark); }
+  .bg-gradient-flash { background-image: var(--gradient-flash); }
+  .shadow-card { box-shadow: var(--shadow-card); }
+  .shadow-elevated { box-shadow: var(--shadow-elevated); }
+  .scrollbar-hide::-webkit-scrollbar { display: none; }
+  .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+  @keyframes pulse-ring {
+    0% { box-shadow: 0 0 0 0 oklch(0.7 0.18 152 / 0.7); }
+    70% { box-shadow: 0 0 0 10px oklch(0.7 0.18 152 / 0); }
+    100% { box-shadow: 0 0 0 0 oklch(0.7 0.18 152 / 0); }
+  }
+  .animate-pulse-ring { animation: pulse-ring 2s infinite; }
+}
