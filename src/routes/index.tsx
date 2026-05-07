@@ -105,34 +105,42 @@ function AboutSection() {
     <section style={{ background: `linear-gradient(135deg, ${NAVY}, ${PD})` }} className="py-20 relative overflow-hidden">
       <div className="absolute inset-0 opacity-5 dots-pattern" />
       <div className="container mx-auto px-4 grid md:grid-cols-2 gap-12 items-center relative z-10">
+        {/* Quote card */}
         <div className="rounded-2xl p-8 text-white" style={{ background: "rgba(255,255,255,0.08)", border: "1px solid rgba(255,255,255,0.12)" }}>
-          <div className="text-4xl font-black mb-4" style={{ color: GOLD }}>"</div>
+          <div className="text-5xl font-black mb-3 leading-none" style={{ color: GOLD }}>"</div>
           <blockquote className="text-lg italic font-semibold text-white/90 mb-6 leading-relaxed">
-            "Impulsionamos o sucesso tecnológico das empresas angolanas através de soluções inovadoras, equipamentos de qualidade e um serviço de excelência."
+            Oferecer soluções tecnológicas eficazes que impulsionem os resultados e a transformação digital dos nossos clientes.
           </blockquote>
-          <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-full overflow-hidden border-2" style={{ borderColor: GOLD }}>
-              <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=100&q=80" alt="CEO" className="w-full h-full object-cover" />
-            </div>
-            <div>
-              <div className="font-black text-white">3ADM</div>
-              <div className="text-sm opacity-60">Direcção Comercial</div>
-            </div>
+          <div className="border-t border-white/10 pt-4">
+            <div className="font-black text-white text-sm">Missão 3ADM</div>
+            <div className="text-xs text-white/50 mt-1 uppercase tracking-widest">Fundada em Junho de 2018 · Luanda, Angola</div>
+          </div>
+          {/* Partners strip */}
+          <div className="mt-4 flex flex-wrap gap-1.5">
+            {["HP", "Microsoft", "pfSense", "Sophos", "Zimbra", "OpenStack"].map(p => (
+              <span key={p} className="text-[10px] font-black px-2 py-0.5 rounded"
+                style={{ background: "rgba(245,196,0,0.15)", color: GOLD }}>{p}</span>
+            ))}
           </div>
         </div>
+
+        {/* Text */}
         <div className="text-white animate-fade-up">
           <div className="text-xs font-black tracking-widest mb-2 uppercase" style={{ color: GOLD }}>SOBRE A 3ADM</div>
           <div className="w-12 h-1 mb-4" style={{ background: GOLD }} />
           <h2 className="text-3xl md:text-4xl font-black uppercase leading-tight mb-5">
-            IMPULSIONANDO O SUCESSO{" "}
-            <span style={{ color: GOLD }}>TECNOLÓGICO</span>
+            NOVOS TEMPOS, UMA NOVA PROMESSA.{" "}
+            <span style={{ color: GOLD }}>A MESMA CONFIANÇA</span>
           </h2>
           <p className="text-white/75 leading-relaxed mb-4">
-            A 3ADM é uma empresa angolana especializada no Comércio e Prestação de Serviços tecnológicos.
-            Fornecemos equipamentos originais das melhores marcas mundiais com suporte técnico especializado.
+            Fundada em <strong className="text-white">junho de 2018</strong>, a 3ADM tem como objetivo a comercialização
+            e prestação de serviços especializados em TI. Apesar de jovem, contamos com uma equipa técnica
+            altamente qualificada com ampla experiência em infraestrutura de TI, segurança da informação,
+            CCTV, servidores Windows & Linux, desenvolvimento de software e computação em nuvem privada.
           </p>
           <p className="text-white/60 text-sm leading-relaxed mb-6">
-            Estamos localizados na Centralidade do Sequele, Bloco 6, Luanda, com uma equipa pronta a servir Segunda a Sábado das 08:00 às 17:00.
+            Actuamos de forma flexível, adaptando os nossos serviços às necessidades específicas de cada cliente.
+            Localizados na <strong className="text-white/80">Centralidade do Sequele, Bloco 6</strong>, Luanda — atendemos das 08:00 às 17:00.
           </p>
           <Link to="/sobre" className="inline-flex items-center gap-2 font-black text-sm px-7 py-3.5 rounded-lg transition-all hover:scale-105"
             style={{ background: GOLD, color: DARK }}>
