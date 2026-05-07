@@ -1,13 +1,19 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Truck, ShieldCheck, Headphones, CreditCard, RotateCcw, Zap, ArrowRight, MessageCircle, Network, Wifi, Server, Cctv, Cable, Laptop, Printer, BatteryCharging, Cpu, Wrench } from "lucide-react";
-import { products, articles, testimonials, brands, categories } from "@/data/catalog";
 import { ProductCard } from "@/components/ProductCard";
 import { formatKz, whatsappLink } from "@/lib/format";
+import { useFlashProducts, useFeaturedProducts, useCategories, useBrands, useBlogPosts } from "@/hooks/useProducts";
 
 export const Route = createFileRoute("/")({ component: Home });
 
 const iconMap: Record<string, any> = { Network, Wifi, Server, Cctv, Cable, Laptop, Printer, BatteryCharging, Cpu, Wrench };
+
+const TESTIMONIALS = [
+  { name: "João Silva", role: "IT Manager · Sonangol", text: "Excelente serviço e entrega rápida em Luanda. Equipamentos originais e suporte técnico de primeira.", initials: "JS" },
+  { name: "Maria Pereira", role: "CTO · Banco BFA", text: "Compramos toda a infraestrutura de rede. Profissionalismo e preços competitivos.", initials: "MP" },
+  { name: "Carlos Domingos", role: "CEO · Angola Telecom Solutions", text: "Parceiros há 3 anos. Sempre cumprem prazos e a equipa técnica é muito competente.", initials: "CD" },
+];
 
 function Countdown() {
   const [time, setTime] = useState({ h: 5, m: 42, s: 18 });
@@ -30,8 +36,13 @@ function Countdown() {
 }
 
 function Home() {
-  const flash = products.filter((p) => p.flash);
-  const featured = products.slice(0, 8);
+  const { data: flash = [], isLoading: flashLoading } = useFlashProducts();
+  const { data: featured = [], isLoading: featuredLoading } = useFeaturedProducts(8);
+  const { data: categories = [] } = useCategories();
+  const { data: brands = [] } = useBrands();
+  const { data: articles = [] } = useBlogPosts(3);
+
+  const heroProducts = featured.slice(0, 3);
 
   return (
     <div>
@@ -68,16 +79,19 @@ function Home() {
           </div>
         </div>
         <div className="grid gap-4">
-          {featured.slice(0, 3).map((p) => (
-            <Link key={p.id} to="/produto/$id" params={{ id: p.id }} className="bg-card border rounded-2xl p-4 flex gap-4 hover:shadow-elevated transition-shadow">
-              <img src={p.image} alt={p.name} className="w-20 h-20 object-cover rounded-lg" />
-              <div className="flex-1">
-                <div className="text-[10px] font-bold text-primary">{p.brand.toUpperCase()}</div>
-                <div className="text-sm font-medium line-clamp-2">{p.name}</div>
-                <div className="text-base font-bold text-primary mt-1">{formatKz(p.price)}</div>
-              </div>
-            </Link>
-          ))}
+          {featuredLoading
+            ? [1,2,3].map(i => <div key={i} className="bg-card border rounded-2xl p-4 h-24 animate-pulse" />)
+            : heroProducts.map((p) => (
+              <Link key={p.id} to="/produto/$id" params={{ id: p.id }} className="bg-card border rounded-2xl p-4 flex gap-4 hover:shadow-elevated transition-shadow">
+                <img src={p.main_image ?? ""} alt={p.name} className="w-20 h-20 object-cover rounded-lg" />
+                <div className="flex-1">
+                  <div className="text-[10px] font-bold text-primary">{((p as any).brands?.name ?? "").toUpperCase()}</div>
+                  <div className="text-sm font-medium line-clamp-2">{p.name}</div>
+                  <div className="text-base font-bold text-primary mt-1">{formatKz(p.price)}</div>
+                </div>
+              </Link>
+            ))
+          }
         </div>
       </section>
 
@@ -86,7 +100,7 @@ function Home() {
         <div className="flex gap-2 overflow-x-auto scrollbar-hide pb-2">
           <Link to="/produtos" className="shrink-0 px-4 py-2 rounded-full bg-primary text-primary-foreground text-sm font-medium">Todos</Link>
           {categories.map((c) => {
-            const Icon = iconMap[c.icon] ?? Network;
+            const Icon = iconMap[c.icon ?? ""] ?? Network;
             return (
               <Link key={c.slug} to="/produtos" className="shrink-0 px-4 py-2 rounded-full bg-card border text-sm font-medium hover:border-primary hover:text-primary flex items-center gap-1.5">
                 <Icon className="w-4 h-4" /> {c.name}
@@ -111,7 +125,10 @@ function Home() {
             <Link to="/produtos" className="text-sm font-semibold text-primary hover:underline">Ver todas →</Link>
           </div>
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
-            {flash.map((p) => <ProductCard key={p.id} product={p} />)}
+            {flashLoading
+              ? [1,2,3,4].map(i => <div key={i} className="bg-card border rounded-xl h-64 animate-pulse" />)
+              : flash.map((p) => <ProductCard key={p.id} product={p} />)
+            }
           </div>
         </div>
       </section>
@@ -123,7 +140,10 @@ function Home() {
           <Link to="/produtos" className="text-sm font-semibold text-primary hover:underline">Ver todos →</Link>
         </div>
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
-          {featured.map((p) => <ProductCard key={p.id} product={p} />)}
+          {featuredLoading
+            ? [1,2,3,4,5,6,7,8].map(i => <div key={i} className="bg-card border rounded-xl h-64 animate-pulse" />)
+            : featured.map((p) => <ProductCard key={p.id} product={p} />)
+          }
         </div>
       </section>
 
@@ -132,8 +152,8 @@ function Home() {
         <h2 className="text-center text-sm font-semibold text-muted-foreground tracking-widest uppercase mb-6">Marcas parceiras oficiais</h2>
         <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-11 gap-3">
           {brands.map((b) => (
-            <Link key={b} to="/marcas" className="aspect-[3/2] flex items-center justify-center bg-card border rounded-xl hover:border-primary hover:text-primary text-sm font-bold transition-colors">
-              {b}
+            <Link key={b.slug} to="/marcas" className="aspect-[3/2] flex items-center justify-center bg-card border rounded-xl hover:border-primary hover:text-primary text-sm font-bold transition-colors">
+              {b.name}
             </Link>
           ))}
         </div>
@@ -157,7 +177,7 @@ function Home() {
             </a>
           </div>
           <div className="grid grid-cols-2 gap-3">
-            {[{ n: "+500", l: "Produtos" }, { n: "+200", l: "Empresas clientes" }, { n: "9", l: "Marcas parceiras" }, { n: "48h", l: "Entrega Luanda" }].map((s) => (
+            {[{ n: "+500", l: "Produtos" }, { n: "+200", l: "Empresas clientes" }, { n: "11", l: "Marcas parceiras" }, { n: "48h", l: "Entrega Luanda" }].map((s) => (
               <div key={s.l} className="bg-white/5 border border-white/10 rounded-xl p-5 text-center">
                 <div className="text-3xl md:text-4xl font-extrabold text-primary-foreground">{s.n}</div>
                 <div className="text-xs text-dark-foreground/70 mt-1">{s.l}</div>
@@ -174,16 +194,16 @@ function Home() {
           <Link to="/blog" className="text-sm font-semibold text-primary hover:underline">Ver todos →</Link>
         </div>
         <div className="grid md:grid-cols-3 gap-4">
-          {articles.map((a) => (
+          {articles.map((a: any) => (
             <Link to="/blog" key={a.id} className="bg-card border rounded-xl overflow-hidden hover:shadow-elevated transition-shadow">
               <div className="aspect-video overflow-hidden bg-secondary">
-                <img src={a.image} alt={a.title} loading="lazy" className="w-full h-full object-cover hover:scale-105 transition-transform" />
+                <img src={a.image_url} alt={a.title} loading="lazy" className="w-full h-full object-cover hover:scale-105 transition-transform" />
               </div>
               <div className="p-4">
                 <span className="text-[11px] font-bold text-primary uppercase">{a.category}</span>
                 <h3 className="font-semibold mt-1 line-clamp-2">{a.title}</h3>
                 <p className="text-sm text-muted-foreground mt-2 line-clamp-2">{a.excerpt}</p>
-                <div className="text-xs text-muted-foreground mt-3">⏱ {a.read} de leitura</div>
+                <div className="text-xs text-muted-foreground mt-3">⏱ {a.read_time} de leitura</div>
               </div>
             </Link>
           ))}
@@ -195,7 +215,7 @@ function Home() {
         <div className="container mx-auto px-4">
           <h2 className="text-2xl font-extrabold text-center mb-8">O que dizem os nossos clientes</h2>
           <div className="grid md:grid-cols-3 gap-4">
-            {testimonials.map((t) => (
+            {TESTIMONIALS.map((t) => (
               <div key={t.name} className="bg-card border rounded-xl p-6">
                 <div className="flex text-warning mb-3">{"★★★★★"}</div>
                 <p className="text-sm mb-4 italic">"{t.text}"</p>

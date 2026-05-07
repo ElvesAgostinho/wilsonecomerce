@@ -13,6 +13,7 @@ import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { FloatingActions } from "@/components/layout/FloatingActions";
 import { Toaster } from "@/components/ui/sonner";
+import { AuthProvider } from "@/hooks/useAuth";
 
 function NotFoundComponent() {
   return (
@@ -53,10 +54,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "TechStore AO — Equipamentos de TI e Redes em Angola" },
+      { title: "Wilson Ecommerce — Equipamentos de TI e Redes em Angola" },
       { name: "description", content: "Loja n.º 1 de equipamentos de TI, redes, servidores, CCTV e Wi-Fi em Angola. Marcas oficiais Cisco, Ubiquiti, Dell, HP, Hikvision." },
-      { name: "author", content: "TechStore AO" },
-      { property: "og:title", content: "TechStore AO — Equipamentos de TI e Redes em Angola" },
+      { name: "author", content: "Wilson Ecommerce" },
+      { property: "og:title", content: "Wilson Ecommerce — Equipamentos de TI e Redes em Angola" },
       { property: "og:description", content: "Marcas oficiais, suporte técnico e entrega em todo o país." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -90,15 +91,17 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   return (
     <QueryClientProvider client={queryClient}>
-      <div className="min-h-screen flex flex-col bg-background">
-        <Header />
-        <main className="flex-1">
-          <Outlet />
-        </main>
-        <Footer />
-        <FloatingActions />
-        <Toaster position="top-right" richColors />
-      </div>
+      <AuthProvider>
+        <div className="min-h-screen flex flex-col bg-background">
+          <Header />
+          <main className="flex-1">
+            <Outlet />
+          </main>
+          <Footer />
+          <FloatingActions />
+          <Toaster position="top-right" richColors />
+        </div>
+      </AuthProvider>
     </QueryClientProvider>
   );
 }

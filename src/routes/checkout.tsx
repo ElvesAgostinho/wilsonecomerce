@@ -1,20 +1,83 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { Check } from "lucide-react";
+import { Check, Loader2 } from "lucide-react";
 import { cartActions, cartTotals, useCart } from "@/store/cart";
 import { formatKz } from "@/lib/format";
-import { provinces } from "@/data/catalog";
+import { useAuth } from "@/hooks/useAuth";
+import { createOrder } from "@/services/orders";
+import { toast } from "sonner";
+import { MessageCircle } from "lucide-react";
+import { whatsappLink } from "@/lib/format";
 
 export const Route = createFileRoute("/checkout")({ component: Checkout });
+
+const PROVINCES = [
+  "Luanda", "Benguela", "Huambo", "Lubango", "Soyo", "Cabinda", "Malanje",
+  "Huíla", "Namibe", "Bié", "Cuanza Sul", "Cuanza Norte", "Uíge", "Zaire",
+];
 
 const steps = ["Dados", "Entrega", "Pagamento", "Confirmação"];
 
 function Checkout() {
   const { items } = useCart();
+  const { user } = useAuth();
   const [step, setStep] = useState(0);
+  const [loading, setLoading] = useState(false);
+  const [confirmedOrder, setConfirmedOrder] = useState<string | null>(null);
   const [payment, setPayment] = useState("multicaixa");
+
+  // Form state
+  const [form, setForm] = useState({
+    full_name: "", email: "", phone: "", nif: "",
+    province: "Luanda", city: "", street: "", reference: "", notes: "",
+    delivery: "domicilio",
+  });
+
   const t = cartTotals(items);
-  const orderId = "TS-" + Math.floor(Math.random() * 900000 + 100000);
+  const f = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) =>
+    setForm(prev => ({ ...prev, [k]: e.target.value }));
+
+  const handleConfirm = async () => {
+    if (items.length === 0) { toast.error("O carrinho está vazio"); return; }
+    setLoading(true);
+    try {
+      const { order_number } = await createOrder({
+        user_id: user?.id,
+        guest_email: !user ? form.email : undefined,
+        guest_phone: !user ? form.phone : undefined,
+        items: items.map(it => ({
+          product_id: it.product.id,
+          sku: it.product.sku,
+          name: it.product.name,
+          image: (it.product as any).main_image ?? (it.product as any).image,
+          qty: it.qty,
+          unit_price: it.product.price,
+        })),
+        subtotal: t.subtotal,
+        shipping_cost: t.shipping,
+        discount: 0,
+        iva: t.iva,
+        total: t.total,
+        payment_method: payment as any,
+        shipping_addr: {
+          full_name: form.full_name,
+          phone: form.phone,
+          province: form.province,
+          city: form.city,
+          street: form.street,
+          reference: form.reference,
+        },
+        notes: form.notes,
+      });
+      setConfirmedOrder(order_number);
+      cartActions.clear();
+      setStep(3);
+    } catch (err: any) {
+      toast.error(err.message ?? "Erro ao criar pedido. Tente novamente.");
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
     <div className="container mx-auto px-4 py-6">
@@ -37,39 +100,57 @@ function Checkout() {
           {step === 0 && (
             <div className="space-y-3">
               <h2 className="font-bold text-lg mb-2">Dados pessoais</h2>
-              {["Nome completo", "Email", "Telefone WhatsApp", "NIF (opcional)"].map((l) => (
-                <div key={l}>
-                  <label className="block text-sm font-medium mb-1">{l}</label>
-                  <input className="w-full border rounded-lg px-3 py-2" />
+              {[
+                { label: "Nome completo *", key: "full_name" as const },
+                { label: "Email *", key: "email" as const },
+                { label: "Telefone WhatsApp *", key: "phone" as const },
+                { label: "NIF (opcional)", key: "nif" as const },
+              ].map(({ label, key }) => (
+                <div key={key}>
+                  <label className="block text-sm font-medium mb-1">{label}</label>
+                  <input value={form[key]} onChange={f(key)} className="w-full border rounded-lg px-3 py-2 bg-background" />
                 </div>
               ))}
             </div>
           )}
+
           {step === 1 && (
             <div className="space-y-3">
               <h2 className="font-bold text-lg mb-2">Endereço de entrega</h2>
               <div className="grid sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-sm font-medium mb-1">Província</label>
-                  <select className="w-full border rounded-lg px-3 py-2 bg-card">{provinces.map(p => <option key={p}>{p}</option>)}</select>
+                  <select value={form.province} onChange={f("province")} className="w-full border rounded-lg px-3 py-2 bg-card">
+                    {PROVINCES.map(p => <option key={p}>{p}</option>)}
+                  </select>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium mb-1">Município</label>
-                  <input className="w-full border rounded-lg px-3 py-2" />
+                  <label className="block text-sm font-medium mb-1">Município / Cidade</label>
+                  <input value={form.city} onChange={f("city")} className="w-full border rounded-lg px-3 py-2 bg-background" />
                 </div>
               </div>
-              <div><label className="block text-sm font-medium mb-1">Endereço</label><input className="w-full border rounded-lg px-3 py-2" /></div>
-              <div><label className="block text-sm font-medium mb-1">Ponto de referência</label><input className="w-full border rounded-lg px-3 py-2" /></div>
-              <div><label className="block text-sm font-medium mb-1">Observações</label><textarea className="w-full border rounded-lg px-3 py-2" rows={2} /></div>
+              <div>
+                <label className="block text-sm font-medium mb-1">Endereço / Rua</label>
+                <input value={form.street} onChange={f("street")} className="w-full border rounded-lg px-3 py-2 bg-background" />
+              </div>
+              <div>
+                <label className="block text-sm font-medium mb-1">Ponto de referência</label>
+                <input value={form.reference} onChange={f("reference")} className="w-full border rounded-lg px-3 py-2 bg-background" />
+              </div>
+              <div>
+                <label className="block text-sm font-medium mb-1">Observações</label>
+                <textarea value={form.notes} onChange={f("notes")} className="w-full border rounded-lg px-3 py-2 bg-background" rows={2} />
+              </div>
               <div className="grid sm:grid-cols-2 gap-3 mt-3">
                 {["Entrega ao domicílio", "Levantamento em loja"].map((m) => (
-                  <label key={m} className="border rounded-lg p-3 cursor-pointer hover:border-primary">
-                    <input type="radio" name="delivery" defaultChecked={m === "Entrega ao domicílio"} className="mr-2" />{m}
+                  <label key={m} className={`border rounded-lg p-3 cursor-pointer hover:border-primary ${form.delivery === m ? "border-primary bg-accent" : ""}`}>
+                    <input type="radio" name="delivery" checked={form.delivery === m} onChange={() => setForm(p => ({ ...p, delivery: m }))} className="mr-2" />{m}
                   </label>
                 ))}
               </div>
             </div>
           )}
+
           {step === 2 && (
             <div className="space-y-3">
               <h2 className="font-bold text-lg mb-2">Método de pagamento</h2>
@@ -88,15 +169,24 @@ function Checkout() {
               ))}
             </div>
           )}
-          {step === 3 && (
+
+          {step === 3 && confirmedOrder && (
             <div className="text-center py-8">
-              <div className="w-16 h-16 mx-auto bg-success text-success-foreground rounded-full flex items-center justify-center mb-4"><Check className="w-8 h-8" /></div>
+              <div className="w-16 h-16 mx-auto bg-success text-success-foreground rounded-full flex items-center justify-center mb-4">
+                <Check className="w-8 h-8" />
+              </div>
               <h2 className="text-2xl font-extrabold mb-2">Pedido confirmado!</h2>
               <p className="text-muted-foreground mb-1">Número do pedido</p>
-              <div className="text-2xl font-bold text-primary mb-4">{orderId}</div>
-              <p className="text-sm text-muted-foreground max-w-md mx-auto mb-6">Receberá uma confirmação por WhatsApp e email com instruções de pagamento. A nossa equipa entrará em contacto em até 1 hora.</p>
-              <div className="flex justify-center gap-3">
-                <Link to="/conta" onClick={() => cartActions.clear()} className="bg-primary text-primary-foreground px-5 py-3 rounded-lg font-semibold">Acompanhar pedido</Link>
+              <div className="text-2xl font-bold text-primary mb-4">{confirmedOrder}</div>
+              <p className="text-sm text-muted-foreground max-w-md mx-auto mb-6">
+                Receberá uma confirmação por WhatsApp e email. A nossa equipa entrará em contacto em até 1 hora com as instruções de pagamento.
+              </p>
+              <div className="flex flex-wrap justify-center gap-3">
+                <Link to="/conta" className="bg-primary text-primary-foreground px-5 py-3 rounded-lg font-semibold">Acompanhar pedido</Link>
+                <a href={whatsappLink(`Olá, fiz um pedido: ${confirmedOrder}. Como posso pagar?`)} target="_blank" rel="noreferrer"
+                  className="bg-whatsapp text-white px-5 py-3 rounded-lg font-semibold flex items-center gap-2">
+                  <MessageCircle className="w-4 h-4" /> Contactar via WhatsApp
+                </a>
                 <Link to="/produtos" className="border px-5 py-3 rounded-lg font-semibold">Continuar a comprar</Link>
               </div>
             </div>
@@ -105,17 +195,25 @@ function Checkout() {
           {step < 3 && (
             <div className="flex justify-between mt-6">
               <button onClick={() => setStep(Math.max(0, step - 1))} disabled={step === 0} className="px-5 py-2.5 border rounded-lg disabled:opacity-50">Voltar</button>
-              <button onClick={() => setStep(step + 1)} className="px-5 py-2.5 bg-primary text-primary-foreground rounded-lg font-semibold">{step === 2 ? "Confirmar pedido" : "Continuar"}</button>
+              {step < 2 ? (
+                <button onClick={() => setStep(step + 1)} className="px-5 py-2.5 bg-primary text-primary-foreground rounded-lg font-semibold">Continuar</button>
+              ) : (
+                <button onClick={handleConfirm} disabled={loading} className="px-5 py-2.5 bg-primary text-primary-foreground rounded-lg font-semibold flex items-center gap-2 disabled:opacity-70">
+                  {loading && <Loader2 className="w-4 h-4 animate-spin" />}
+                  {loading ? "A processar..." : "Confirmar pedido"}
+                </button>
+              )}
             </div>
           )}
         </div>
 
+        {/* Order summary */}
         <div className="bg-card border rounded-xl p-5 h-fit lg:sticky lg:top-32 space-y-3">
-          <h3 className="font-bold">Resumo</h3>
+          <h3 className="font-bold">Resumo do pedido</h3>
           <div className="space-y-2 max-h-60 overflow-auto">
             {items.map((it) => (
               <div key={it.product.id} className="flex gap-2 text-sm">
-                <img src={it.product.image} alt="" className="w-12 h-12 object-cover rounded" />
+                <img src={(it.product as any).main_image ?? (it.product as any).image} alt="" className="w-12 h-12 object-cover rounded" />
                 <div className="flex-1">
                   <div className="line-clamp-1">{it.product.name}</div>
                   <div className="text-xs text-muted-foreground">{it.qty}x · {formatKz(it.product.price)}</div>

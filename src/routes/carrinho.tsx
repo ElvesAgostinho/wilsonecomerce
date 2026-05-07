@@ -24,7 +24,7 @@ function Cart() {
         <div className="space-y-3">
           {items.map((it) => (
             <div key={it.product.id} className="bg-card border rounded-xl p-4 flex gap-4">
-              <img src={it.product.image} alt={it.product.name} className="w-24 h-24 object-cover rounded-lg" />
+              <img src={(it.product as any).main_image ?? it.product.image ?? ""} alt={it.product.name} className="w-24 h-24 object-cover rounded-lg" />
               <div className="flex-1">
                 <div className="text-xs text-muted-foreground">{it.product.brand}</div>
                 <Link to="/produto/$id" params={{ id: it.product.id }} className="font-medium hover:text-primary line-clamp-2">{it.product.name}</Link>

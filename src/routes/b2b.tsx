@@ -1,11 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { MessageCircle, CheckCircle2 } from "lucide-react";
 import { whatsappLink } from "@/lib/format";
-import { brands } from "@/data/catalog";
+import { useBrands } from "@/hooks/useProducts";
 
 export const Route = createFileRoute("/b2b")({ component: B2B });
 
 function B2B() {
+  const { data: brands = [] } = useBrands();
+
   return (
     <div>
       <section className="bg-gradient-dark text-dark-foreground py-16">
@@ -69,7 +71,7 @@ function B2B() {
             </div>
             <h3 className="font-bold mb-4">Marcas que distribuímos</h3>
             <div className="flex flex-wrap gap-2">
-              {brands.map((b) => <span key={b} className="px-3 py-1.5 bg-secondary rounded-full text-sm font-medium">{b}</span>)}
+              {brands.map((b) => <span key={b.slug} className="px-3 py-1.5 bg-secondary rounded-full text-sm font-medium">{b.name}</span>)}
             </div>
           </div>
         </div>

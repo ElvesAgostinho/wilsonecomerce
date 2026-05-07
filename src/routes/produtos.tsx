@@ -1,8 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState, useMemo } from "react";
-import { products, brands, categories } from "@/data/catalog";
 import { ProductCard } from "@/components/ProductCard";
 import { formatKz } from "@/lib/format";
+import { useProducts, useCategories, useBrands } from "@/hooks/useProducts";
+import { SlidersHorizontal } from "lucide-react";
 
 export const Route = createFileRoute("/produtos")({ component: Listing });
 
@@ -13,23 +14,85 @@ function Listing() {
   const [minRating, setMinRating] = useState(0);
   const [inStock, setInStock] = useState(false);
   const [sort, setSort] = useState("relevance");
+  const [showFilters, setShowFilters] = useState(false);
+
+  const { data: allProducts = [], isLoading } = useProducts({ limit: 100 });
+  const { data: categories = [] } = useCategories();
+  const { data: brands = [] } = useBrands();
 
   const filtered = useMemo(() => {
-    let r = products.filter((p) =>
-      (selBrands.length === 0 || selBrands.includes(p.brand)) &&
-      (selCats.length === 0 || selCats.includes(p.category)) &&
-      p.price <= maxPrice &&
-      p.rating >= minRating &&
-      (!inStock || p.stock > 0)
-    );
+    let r = allProducts.filter((p) => {
+      const brandName = (p as any).brands?.name ?? "";
+      const catSlug = (p as any).categories?.slug ?? "";
+      return (
+        (selBrands.length === 0 || selBrands.includes(brandName)) &&
+        (selCats.length === 0 || selCats.includes(catSlug)) &&
+        p.price <= maxPrice &&
+        p.rating >= minRating &&
+        (!inStock || p.stock > 0)
+      );
+    });
     if (sort === "price-asc") r = [...r].sort((a, b) => a.price - b.price);
     if (sort === "price-desc") r = [...r].sort((a, b) => b.price - a.price);
     if (sort === "rating") r = [...r].sort((a, b) => b.rating - a.rating);
     return r;
-  }, [selBrands, selCats, maxPrice, minRating, inStock, sort]);
+  }, [allProducts, selBrands, selCats, maxPrice, minRating, inStock, sort]);
 
   const toggle = (arr: string[], setArr: (v: string[]) => void, v: string) =>
     setArr(arr.includes(v) ? arr.filter((x) => x !== v) : [...arr, v]);
+
+  const FilterSidebar = () => (
+    <aside className="space-y-4">
+      <div className="bg-card border rounded-xl p-4">
+        <h3 className="font-bold mb-3">Categoria</h3>
+        <div className="space-y-1.5 text-sm max-h-60 overflow-auto">
+          {categories.map((c) => (
+            <label key={c.slug} className="flex items-center gap-2 cursor-pointer hover:text-primary">
+              <input type="checkbox" checked={selCats.includes(c.slug)} onChange={() => toggle(selCats, setSelCats, c.slug)} className="accent-primary" />
+              {c.name}
+            </label>
+          ))}
+        </div>
+      </div>
+      <div className="bg-card border rounded-xl p-4">
+        <h3 className="font-bold mb-3">Marca</h3>
+        <div className="space-y-1.5 text-sm max-h-60 overflow-auto">
+          {brands.map((b) => (
+            <label key={b.slug} className="flex items-center gap-2 cursor-pointer hover:text-primary">
+              <input type="checkbox" checked={selBrands.includes(b.name)} onChange={() => toggle(selBrands, setSelBrands, b.name)} className="accent-primary" />
+              {b.name}
+            </label>
+          ))}
+        </div>
+      </div>
+      <div className="bg-card border rounded-xl p-4">
+        <h3 className="font-bold mb-3">Preço máximo</h3>
+        <input type="range" min={50000} max={5000000} step={50000} value={maxPrice} onChange={(e) => setMaxPrice(+e.target.value)} className="w-full accent-primary" />
+        <div className="text-sm font-semibold text-primary mt-1">Até {formatKz(maxPrice)}</div>
+      </div>
+      <div className="bg-card border rounded-xl p-4">
+        <h3 className="font-bold mb-3">Avaliação mínima</h3>
+        {[4, 3, 0].map((r) => (
+          <label key={r} className="flex items-center gap-2 cursor-pointer text-sm">
+            <input type="radio" checked={minRating === r} onChange={() => setMinRating(r)} className="accent-primary" />
+            {r === 0 ? "Todas" : `${r}★ ou mais`}
+          </label>
+        ))}
+      </div>
+      <div className="bg-card border rounded-xl p-4">
+        <label className="flex items-center gap-2 cursor-pointer text-sm font-medium">
+          <input type="checkbox" checked={inStock} onChange={(e) => setInStock(e.target.checked)} className="accent-primary" />
+          Apenas em stock
+        </label>
+      </div>
+      {(selBrands.length > 0 || selCats.length > 0 || minRating > 0 || inStock) && (
+        <button onClick={() => { setSelBrands([]); setSelCats([]); setMinRating(0); setInStock(false); setMaxPrice(5000000); }}
+          className="w-full py-2 text-sm text-destructive border border-destructive rounded-lg hover:bg-destructive/10">
+          Limpar filtros
+        </button>
+      )}
+    </aside>
+  );
 
   return (
     <div className="container mx-auto px-4 py-6">
@@ -38,54 +101,21 @@ function Listing() {
       </nav>
 
       <div className="grid lg:grid-cols-[260px_1fr] gap-6">
-        <aside className="space-y-6 lg:sticky lg:top-32 self-start">
-          <div className="bg-card border rounded-xl p-4">
-            <h3 className="font-bold mb-3">Categoria</h3>
-            <div className="space-y-1.5 text-sm max-h-60 overflow-auto">
-              {categories.map((c) => (
-                <label key={c.slug} className="flex items-center gap-2 cursor-pointer">
-                  <input type="checkbox" checked={selCats.includes(c.slug)} onChange={() => toggle(selCats, setSelCats, c.slug)} />
-                  {c.name}
-                </label>
-              ))}
-            </div>
-          </div>
-          <div className="bg-card border rounded-xl p-4">
-            <h3 className="font-bold mb-3">Marca</h3>
-            <div className="space-y-1.5 text-sm max-h-60 overflow-auto">
-              {brands.map((b) => (
-                <label key={b} className="flex items-center gap-2 cursor-pointer">
-                  <input type="checkbox" checked={selBrands.includes(b)} onChange={() => toggle(selBrands, setSelBrands, b)} />
-                  {b}
-                </label>
-              ))}
-            </div>
-          </div>
-          <div className="bg-card border rounded-xl p-4">
-            <h3 className="font-bold mb-3">Preço máximo</h3>
-            <input type="range" min={50000} max={5000000} step={50000} value={maxPrice} onChange={(e) => setMaxPrice(+e.target.value)} className="w-full accent-primary" />
-            <div className="text-sm font-semibold text-primary mt-1">Até {formatKz(maxPrice)}</div>
-          </div>
-          <div className="bg-card border rounded-xl p-4">
-            <h3 className="font-bold mb-3">Avaliação mínima</h3>
-            {[4, 3, 0].map((r) => (
-              <label key={r} className="flex items-center gap-2 cursor-pointer text-sm">
-                <input type="radio" checked={minRating === r} onChange={() => setMinRating(r)} />
-                {r === 0 ? "Todas" : `${r}★ ou mais`}
-              </label>
-            ))}
-          </div>
-          <div className="bg-card border rounded-xl p-4">
-            <label className="flex items-center gap-2 cursor-pointer text-sm font-medium">
-              <input type="checkbox" checked={inStock} onChange={(e) => setInStock(e.target.checked)} />
-              Apenas em stock
-            </label>
-          </div>
-        </aside>
+        {/* Desktop filters */}
+        <div className="hidden lg:block lg:sticky lg:top-32 self-start">
+          <FilterSidebar />
+        </div>
 
         <div>
           <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-            <div className="text-sm text-muted-foreground">{filtered.length} produtos encontrados</div>
+            <div className="flex items-center gap-2">
+              <button onClick={() => setShowFilters(!showFilters)} className="lg:hidden flex items-center gap-2 border rounded-lg px-3 py-2 text-sm">
+                <SlidersHorizontal className="w-4 h-4" /> Filtros
+              </button>
+              <div className="text-sm text-muted-foreground">
+                {isLoading ? "A carregar..." : `${filtered.length} produtos encontrados`}
+              </div>
+            </div>
             <select value={sort} onChange={(e) => setSort(e.target.value)} className="border rounded-lg px-3 py-2 text-sm bg-card">
               <option value="relevance">Relevância</option>
               <option value="price-asc">Menor preço</option>
@@ -93,10 +123,23 @@ function Listing() {
               <option value="rating">Melhor avaliação</option>
             </select>
           </div>
+
+          {/* Mobile filters */}
+          {showFilters && (
+            <div className="lg:hidden mb-4">
+              <FilterSidebar />
+            </div>
+          )}
+
           <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-            {filtered.map((p) => <ProductCard key={p.id} product={p} />)}
+            {isLoading
+              ? [1,2,3,4,5,6].map(i => <div key={i} className="bg-card border rounded-xl h-64 animate-pulse" />)
+              : filtered.map((p) => <ProductCard key={p.id} product={p} />)
+            }
           </div>
-          {filtered.length === 0 && <div className="text-center py-20 text-muted-foreground">Nenhum produto encontrado.</div>}
+          {!isLoading && filtered.length === 0 && (
+            <div className="text-center py-20 text-muted-foreground">Nenhum produto encontrado com os filtros seleccionados.</div>
+          )}
         </div>
       </div>
     </div>
