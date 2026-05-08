@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router";
 
 // Uses the real 3ADM logo image placed in /public/assets/logo-3adm.png
 export function Logo3ADM({ size = "md" }: { size?: "sm" | "md" | "lg" }) {
-  const h = size === "sm" ? 36 : size === "lg" ? 60 : 48;
+  const h = size === "sm" ? 40 : size === "lg" ? 72 : 62;
   return (
     <Link to="/" className="flex items-center shrink-0">
       <img

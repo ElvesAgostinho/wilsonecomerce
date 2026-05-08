@@ -44,7 +44,7 @@ export function Header() {
   }, []);
 
   return (
-    <header className="sticky top-0 z-50">
+    <header className="sticky top-0 z-50" style={{ WebkitTransform: "translateZ(0)", transform: "translateZ(0)" }}>
 
       {/* ── TOP MICRO BAR — contactos ── */}
       <div className="hidden md:block text-white text-[11px] py-1.5" style={{ background: NAVY }}>
@@ -61,10 +61,10 @@ export function Header() {
         </div>
       </div>
 
-      {/* ── MAIN BAR — SISTEC style, ~70px ── */}
+      {/* ── MAIN BAR — SISTEC style, ~80px ── */}
       <div className="bg-white" style={{ boxShadow: "0 2px 12px rgba(26,31,110,0.10)", borderBottom: "2px solid #EDE9F8" }}>
         <div className="container mx-auto px-6">
-          <div className="flex items-center h-[70px] gap-6">
+          <div className="flex items-center h-[80px] gap-6">
 
             {/* Logo */}
             <Logo3ADM size="md" />

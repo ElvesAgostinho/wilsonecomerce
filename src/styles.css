@@ -87,15 +87,31 @@
 }
 
 @layer base {
-  * { border-color: var(--color-border); }
-  html { scroll-behavior: smooth; }
+  * { border-color: var(--color-border); box-sizing: border-box; }
+  html {
+    /* Only enable smooth scroll where the browser supports it without performance issues */
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    /* Prevent layout shift caused by scrollbar appearing */
+    overflow-x: hidden;
   }
   h1, h2, h3 { font-weight: 800; }
+  /* Fix Firefox input styling */
+  input, textarea, select, button {
+    font-family: inherit;
+  }
+  /* Fix Safari button reset */
+  button { cursor: pointer; }
+  /* Fix image display in all browsers */
+  img { display: block; max-width: 100%; }
 }
 
 @layer utilities {
@@ -104,8 +120,31 @@
   .bg-gradient-flash { background-image: var(--gradient-flash); }
   .shadow-card { box-shadow: var(--shadow-card); }
   .shadow-elevated { box-shadow: var(--shadow-elevated); }
-  .scrollbar-hide::-webkit-scrollbar { display: none; }
+  /* Scrollbar hide — all browsers */
   .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+  .scrollbar-hide::-webkit-scrollbar { display: none; }
+
+  /* Backdrop filter — webkit prefix for Safari */
+  .backdrop-blur-sm { -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+  .backdrop-blur    { -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+  .backdrop-blur-md { -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+  .backdrop-blur-lg { -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
+
+  /* Gradient prefix for older browsers */
+  .bg-gradient-primary {
+    background-image: -webkit-linear-gradient(315deg, #6B21A8 0%, #8B35C9 100%);
+    background-image: linear-gradient(135deg, #6B21A8 0%, #8B35C9 100%);
+  }
+  .bg-gradient-dark {
+    background-image: -webkit-linear-gradient(315deg, #1A1F6E 0%, #2D2890 100%);
+    background-image: linear-gradient(135deg, #1A1F6E 0%, #2D2890 100%);
+  }
+  .bg-gradient-flash {
+    background-image: -webkit-linear-gradient(90deg, #F9F5FF 0%, #EDE9F8 100%);
+    background-image: linear-gradient(90deg, #F9F5FF 0%, #EDE9F8 100%);
+  }
+  .shadow-card { box-shadow: var(--shadow-card); }
+  .shadow-elevated { box-shadow: var(--shadow-elevated); }
 
   .dots-pattern {
     background-image: radial-gradient(circle, rgba(107,33,168,0.2) 1.5px, transparent 1.5px);

@@ -53,7 +53,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   head: () => ({
     meta: [
       { charSet: "utf-8" },
-      { name: "viewport", content: "width=device-width, initial-scale=1" },
+      { httpEquiv: "X-UA-Compatible", content: "IE=edge" },
+      { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
+      { name: "theme-color", content: "#6B21A8" },
+      { name: "mobile-web-app-capable", content: "yes" },
+      { name: "apple-mobile-web-app-capable", content: "yes" },
+      { name: "apple-mobile-web-app-status-bar-style", content: "default" },
       { title: "3ADM — Soluções Tecnológicas em Angola" },
       { name: "description", content: "3ADM: Comércio e Prestação de Serviços especializados em TI. Equipamentos originais HP, Microsoft, Cisco, Ubiquiti e mais. Luanda, Angola." },
       { name: "author", content: "3ADM" },
