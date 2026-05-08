@@ -54,7 +54,8 @@ export async function getAllOrders(opts?: {
     .select(
       `id, order_number, status, total, created_at, guest_email, guest_phone,
        user_profiles(full_name, phone),
-       payments(method, status)`,
+       payments(method, status),
+       payment_proofs(id, file_url, status)`
     )
     .order("created_at", { ascending: false });
 

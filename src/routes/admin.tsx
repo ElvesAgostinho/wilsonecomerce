@@ -178,7 +178,17 @@ function Admin() {
                           <div className="text-gray-400 text-xs">{o.user_profiles?.phone ?? o.guest_phone ?? ""}</div>
                         </td>
                         <td className="px-4 py-3 font-bold text-xs">{formatKz(o.total)}</td>
-                        <td className="px-4 py-3 text-xs capitalize">{o.payments?.[0]?.method ?? "—"}</td>
+                        <td className="px-4 py-3 text-xs capitalize">
+                          <div className="flex flex-col gap-1 items-start">
+                            <span>{o.payments?.[0]?.method ?? "—"}</span>
+                            {o.payment_proofs?.[0] && (
+                              <a href={o.payment_proofs[0].file_url} target="_blank" rel="noreferrer"
+                                className="text-[10px] font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded flex items-center gap-1 hover:bg-blue-100 transition-colors">
+                                <Eye className="w-3 h-3" /> Ver Comprovativo
+                              </a>
+                            )}
+                          </div>
+                        </td>
                         <td className="px-4 py-3">
                           <span className={`px-2 py-1 rounded-full text-xs font-bold capitalize ${STATUS_COLORS[o.status] ?? ""}`}>{o.status}</span>
                         </td>
