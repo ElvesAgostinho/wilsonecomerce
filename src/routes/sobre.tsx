@@ -10,8 +10,17 @@ const GOLD = "#F5C400";
 const DARK = "#0F0B1E";
 
 const PARTNERS = [
-  "HP", "Microsoft", "OwnCloud", "pfSense", "Zimbra",
-  "Dolibarr", "Sophos", "OpenStack", "Untangle", "XigmaNAS", "FreeNAS",
+  { name: "HP", domain: "hp.com" },
+  { name: "Microsoft", domain: "microsoft.com" },
+  { name: "OwnCloud", domain: "owncloud.com" },
+  { name: "pfSense", domain: "netgate.com" },
+  { name: "Zimbra", domain: "zimbra.com" },
+  { name: "Dolibarr", domain: "dolibarr.org" },
+  { name: "Sophos", domain: "sophos.com" },
+  { name: "OpenStack", domain: "openstack.org" },
+  { name: "Untangle", domain: "edge.arista.com" },
+  { name: "XigmaNAS", domain: "xigmanas.com" },
+  { name: "TrueNAS", domain: "truenas.com" },
 ];
 
 const EXPERTISE = [
@@ -203,14 +212,24 @@ function Sobre() {
               Estabelecemos parcerias com empresas e plataformas reconhecidas mundialmente para oferecer as melhores soluções aos nossos clientes.
             </p>
           </div>
-          <div className="flex flex-wrap justify-center gap-3">
+          <div className="flex flex-wrap justify-center gap-6 md:gap-10">
             {PARTNERS.map(p => (
-              <div key={p}
-                className="px-6 py-3 rounded-xl border font-bold text-sm transition-all hover:shadow-elevated hover:-translate-y-0.5 cursor-default"
-                style={{ borderColor: "#E5E0F0", color: DARK }}
-                onMouseEnter={e => { (e.currentTarget as HTMLElement).style.borderColor = P; (e.currentTarget as HTMLElement).style.color = P; }}
-                onMouseLeave={e => { (e.currentTarget as HTMLElement).style.borderColor = "#E5E0F0"; (e.currentTarget as HTMLElement).style.color = DARK; }}>
-                {p}
+              <div key={p.name}
+                className="flex items-center justify-center p-4 transition-all duration-300 hover:scale-105"
+              >
+                <img 
+                  src={`https://logo.clearbit.com/${p.domain}`} 
+                  alt={p.name} 
+                  className="h-10 md:h-12 w-auto object-contain hover:scale-110 transition-all duration-300"
+                  onError={(e) => {
+                    const target = e.target as HTMLImageElement;
+                    if (target.src.includes('clearbit')) {
+                      target.src = `https://cdn.brandfetch.io/${p.domain}?c=1`;
+                    } else if (target.src.includes('brandfetch')) {
+                      target.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(p.name)}&background=1A1F6E&color=fff&bold=true&size=128`;
+                    }
+                  }}
+                />
               </div>
             ))}
           </div>

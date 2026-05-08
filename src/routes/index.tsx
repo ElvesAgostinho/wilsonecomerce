@@ -63,17 +63,17 @@ const SERVICES = [
 ];
 
 const PARTNERS = [
-  { name: "HP", logo: "https://www.hp.com/c-dam/hp-com/branding/logo/hp-logo.png" },
-  { name: "Microsoft", logo: "https://upload.wikimedia.org/wikipedia/commons/4/44/Microsoft_logo.svg" },
-  { name: "pfSense", logo: "https://www.pfsense.org/img/pfsense-logo.png" },
-  { name: "Sophos", logo: "https://news.sophos.com/wp-content/uploads/2016/11/sophos-logo-color.png" },
-  { name: "Zimbra", logo: "https://www.zimbra.com/wp-content/themes/zimbra/img/logo-zimbra.svg" },
-  { name: "OwnCloud", logo: "https://owncloud.com/wp-content/uploads/2018/11/logo-owncloud-footer.png" },
-  { name: "OpenStack", logo: "https://www.openstack.org/assets/openstack-logo/openstack-logo-full.svg" },
-  { name: "Dolibarr", logo: "https://www.dolibarr.org/images/dolibarr_logo.png" },
-  { name: "Untangle", logo: "https://www.untangle.com/wp-content/uploads/2018/11/untangle_logo.png" },
-  { name: "XigmaNAS", logo: "https://www.xigmanas.com/images/xigmanas_logo.png" },
-  { name: "FreeNAS", logo: "https://www.freenas.org/freenas-logo.png" },
+  { name: "HP", domain: "hp.com" },
+  { name: "Microsoft", domain: "microsoft.com" },
+  { name: "OwnCloud", domain: "owncloud.com" },
+  { name: "pfSense", domain: "netgate.com" },
+  { name: "Zimbra", domain: "zimbra.com" },
+  { name: "Dolibarr", domain: "dolibarr.org" },
+  { name: "Sophos", domain: "sophos.com" },
+  { name: "OpenStack", domain: "openstack.org" },
+  { name: "Untangle", domain: "edge.arista.com" },
+  { name: "XigmaNAS", domain: "xigmanas.com" },
+  { name: "TrueNAS", domain: "truenas.com" },
 ];
 
 const STATS = [
@@ -476,14 +476,17 @@ function HomePage() {
                 className="flex items-center justify-center transition-all duration-500 hover:scale-110 min-w-[200px]"
               >
                 <img 
-                  src={p.logo} 
+                  src={`https://logo.clearbit.com/${p.domain}`} 
                   alt={p.name} 
-                  className="h-14 md:h-16 w-auto object-contain"
+                  className="h-14 md:h-16 w-auto object-contain hover:scale-110 transition-all duration-300"
                   onError={(e) => {
                     const target = e.target as HTMLImageElement;
-                    target.style.display = 'none';
-                    if (target.parentElement) {
-                      target.parentElement.innerHTML = `<span class="text-xl font-black text-navy-900">${p.name}</span>`;
+                    if (target.src.includes('clearbit')) {
+                      // Try Brandfetch as second option
+                      target.src = `https://cdn.brandfetch.io/${p.domain}?c=1`;
+                    } else if (target.src.includes('brandfetch')) {
+                      // Final fallback: UI Avatars with brand initials
+                      target.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(p.name)}&background=1A1F6E&color=fff&bold=true&size=128`;
                     }
                   }}
                 />
