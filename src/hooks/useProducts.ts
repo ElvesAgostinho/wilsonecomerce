@@ -9,6 +9,7 @@ import {
   getBrands,
   getBlogPosts,
   getProductBySlug,
+  getProductById,
   searchProducts,
 } from "@/services/products";
 
@@ -33,11 +34,16 @@ export function useProducts(opts?: Parameters<typeof getProducts>[0]) {
 }
 
 // ─── SINGLE PRODUCT ───────────────────────────────────────────
-export function useProduct(slug: string) {
+// Accepts either a UUID (id) or a slug — detects automatically
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+export function useProduct(idOrSlug: string) {
   return useQuery({
-    queryKey: ["product", slug],
-    queryFn: () => getProductBySlug(slug),
-    enabled: Boolean(slug),
+    queryKey: ["product", idOrSlug],
+    queryFn: () =>
+      UUID_RE.test(idOrSlug)
+        ? getProductById(idOrSlug)
+        : getProductBySlug(idOrSlug),
+    enabled: Boolean(idOrSlug),
     staleTime: 1000 * 60 * 10,
   });
 }

@@ -11,8 +11,9 @@ import { toast } from "sonner";
 import {
   LayoutDashboard, Package, ShoppingBag, Users, FileText, Newspaper,
   Star, Banknote, LogOut, AlertTriangle, Loader2, Check,
-  X, Eye, ChevronRight, TrendingUp, BarChart3, Tag
+  X, Eye, ChevronRight, TrendingUp, BarChart3, Tag, UserCog
 } from "lucide-react";
+import { UsersManager } from "@/components/admin/UsersManager";
 
 export const Route = createFileRoute("/admin")({ component: Admin });
 
@@ -26,8 +27,8 @@ const MENU = [
   { id: "payments", label: "Pagamentos", Icon: Banknote },
   { id: "blog", label: "Blog", Icon: Newspaper },
   { id: "highlights", label: "Acontecimentos", Icon: Star },
-  { id: "quotations", label: "Cotações", Icon: FileText },
-  { id: "customers", label: "Clientes", Icon: Users },
+  { id: "quotations", label: "Cotações",      Icon: FileText },
+  { id: "customers", label: "Utilizadores",  Icon: UserCog },
 ];
 
 const STATUS_COLORS: Record<string, string> = {
@@ -293,35 +294,8 @@ function Admin() {
           </div>
         )}
 
-        {/* Customers */}
-        {tab === "customers" && (
-          <div>
-            <h1 className="text-2xl font-black mb-6" style={{ color: DARK }}>Clientes Registados</h1>
-            <div className="bg-white rounded-2xl shadow-sm border overflow-hidden">
-              <div className="overflow-x-auto">
-                <table className="w-full text-sm">
-                  <thead style={{ background: "#F5F3FF" }}>
-                    <tr>{["Nome","Telefone","Tipo","Província","Registado em"].map(h => (
-                      <th key={h} className="text-left px-4 py-3 font-bold text-xs text-gray-500">{h}</th>
-                    ))}</tr>
-                  </thead>
-                  <tbody>
-                    {customers.map((c: any) => (
-                      <tr key={c.id} className="border-t hover:bg-gray-50">
-                        <td className="px-4 py-3 font-semibold text-xs">{c.full_name || "—"}</td>
-                        <td className="px-4 py-3 text-xs text-gray-500">{c.phone || "—"}</td>
-                        <td className="px-4 py-3"><span className="px-2 py-1 rounded-full text-xs font-bold bg-purple-100 text-purple-700 capitalize">{c.role}</span></td>
-                        <td className="px-4 py-3 text-xs text-gray-500">{c.province || "—"}</td>
-                        <td className="px-4 py-3 text-xs text-gray-400">{new Date(c.created_at).toLocaleDateString("pt-PT")}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-                {customers.length === 0 && <div className="p-12 text-center text-gray-400">Nenhum cliente.</div>}
-              </div>
-            </div>
-          </div>
-        )}
+        {/* Utilizadores */}
+        {tab === "customers" && <UsersManager />}
       </main>
     </div>
   );

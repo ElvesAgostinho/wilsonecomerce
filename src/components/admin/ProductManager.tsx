@@ -7,6 +7,7 @@ import { supabase } from "@/lib/supabase";
 import { formatKz } from "@/lib/format";
 import { toast } from "sonner";
 import { Plus, Edit2, Trash2, X, Save, Loader2, Package, ToggleLeft, ToggleRight } from "lucide-react";
+import { ImageUploader } from "./ImageUploader";
 
 const P = "#6B21A8", GOLD = "#F5C400", DARK = "#0F0B1E", NAVY = "#1A1F6E";
 
@@ -145,9 +146,11 @@ function ProductForm({ initial, onClose }: { initial?: any; onClose: () => void 
               </select>
             </div>
             <div className="sm:col-span-2">
-              <label className={labelCls}>URL da Imagem Principal</label>
-              <input value={form.main_image} onChange={f("main_image")} className={inputCls} placeholder="https://..." />
-              {form.main_image && <img src={form.main_image} alt="" className="mt-2 h-20 w-20 object-cover rounded-lg border" />}
+              <label className={labelCls}>Imagem Principal do Produto</label>
+              <ImageUploader
+                value={form.main_image}
+                onChange={(url) => setForm((p: any) => ({ ...p, main_image: url }))}
+              />
             </div>
             <div className="sm:col-span-2">
               <label className={labelCls}>Descrição</label>
