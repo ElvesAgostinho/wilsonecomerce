@@ -67,74 +67,83 @@ const STATS = [
   { n: "100%", l: "Foco no Cliente" },
 ];
 
+
+
 /* ══════════════════════════════════════════════════ */
 function HomePage() {
   const { data: newProducts = [], isLoading } = useNewProducts();
 
   return (
     <div>
-      {/* ═══ 1. HERO — SISTEC compact style (~55vh) ═══ */}
+      {/* ═══ 1. HERO — Premium two-column (referência) ═══ */}
       <section
-        className="relative flex items-center overflow-hidden"
+        className="relative overflow-hidden"
         style={{
-          minHeight: "55vh",
-          background: `linear-gradient(135deg, ${NAVY} 0%, ${P} 60%, #3B0D6F 100%)`,
+          minHeight: "82vh",
+          background: `linear-gradient(125deg, ${NAVY} 0%, #23086B 45%, #2D0E7A 100%)`,
         }}
       >
-        {/* Hexagonal background pattern */}
-        <div className="absolute inset-0 pointer-events-none" style={{ opacity: 0.07 }}>
+        {/* Subtle circuit pattern overlay */}
+        <div className="absolute inset-0 pointer-events-none" style={{ opacity: 0.05 }}>
           <svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
             <defs>
-              <pattern id="hex" width="60" height="52" patternUnits="userSpaceOnUse">
-                <polygon points="30,2 56,16 56,36 30,50 4,36 4,16"
-                  fill="none" stroke="white" strokeWidth="1" />
+              <pattern id="hex2" width="70" height="60" patternUnits="userSpaceOnUse">
+                <polygon points="35,3 65,18 65,42 35,57 5,42 5,18"
+                  fill="none" stroke="white" strokeWidth="0.8" />
               </pattern>
             </defs>
-            <rect width="100%" height="100%" fill="url(#hex)" />
+            <rect width="100%" height="100%" fill="url(#hex2)" />
           </svg>
         </div>
 
-        {/* Glow blob */}
-        <div className="absolute top-0 right-0 w-[500px] h-[500px] rounded-full pointer-events-none"
-          style={{ background: "radial-gradient(circle, rgba(245,196,0,0.10) 0%, transparent 70%)" }} />
+        {/* Gold glow top-left */}
+        <div className="absolute -top-32 -left-32 w-[600px] h-[600px] rounded-full pointer-events-none"
+          style={{ background: "radial-gradient(circle, rgba(245,196,0,0.08) 0%, transparent 65%)" }} />
 
-        <div className="container mx-auto px-6 py-14 relative z-10">
-          {/* Badge */}
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-black tracking-widest uppercase mb-6"
-            style={{ background: "rgba(245,196,0,0.15)", color: GOLD, border: "1px solid rgba(245,196,0,0.3)" }}>
-            <span className="w-2 h-2 rounded-full animate-pulse" style={{ background: GOLD }} />
-            Fundada em 2018 · Luanda, Angola
-          </div>
+        <div className="container mx-auto px-6 relative z-10 h-full">
+          <div className="grid lg:grid-cols-2 gap-0 items-center" style={{ minHeight: "82vh" }}>
 
-          <h1 className="text-4xl md:text-6xl font-black text-white leading-tight mb-5 uppercase">
-            Impulsionando o{" "}
-            <span style={{ color: GOLD }}>Sucesso</span>
-            <br />Tecnológico
-          </h1>
+            {/* ── LEFT: Text content ── */}
+            <div className="py-14 pr-0 lg:pr-10">
+              <h1 className="font-black text-white uppercase leading-tight mb-4"
+                style={{ fontSize: "clamp(2rem, 4vw, 3.2rem)" }}>
+                Impulsionando o
+                <span className="block" style={{ color: GOLD }}>Sucesso</span>
+                Tecnológico
+              </h1>
 
-          <p className="text-white/70 text-base md:text-lg leading-relaxed mb-8 max-w-xl">
-            Comércio e prestação de serviços especializados em TI. Infraestrutura, segurança,
-            servidores, CCTV e muito mais — com parceiros reconhecidos mundialmente.
-          </p>
+              <div className="mb-5" style={{ width: 55, height: 4, background: GOLD }} />
 
-          <div className="flex flex-wrap gap-4">
-            <a
-              href={whatsappLink("Olá 3ADM! Gostaria de solicitar uma cotação para a minha empresa.")}
-              target="_blank" rel="noreferrer"
-              className="inline-flex items-center gap-3 px-7 py-3.5 rounded-xl font-black text-sm hover:scale-105 transition-transform"
-              style={{ background: GOLD, color: DARK }}>
-              <MessageCircle className="w-4 h-4" /> SOLICITAR COTAÇÃO
-            </a>
-            <Link to="/servicos"
-              className="inline-flex items-center gap-3 px-7 py-3.5 rounded-xl font-black text-sm text-white border-2 hover:bg-white/10 transition-colors"
-              style={{ borderColor: "rgba(255,255,255,0.3)" }}>
-              VER SERVIÇOS <ArrowRight className="w-4 h-4" />
-            </Link>
+              <p className="text-white/65 leading-relaxed mb-8 max-w-xs" style={{ fontSize: "0.95rem" }}>
+                Comércio e prestação de serviços especializados em TI.
+              </p>
+
+              <Link to="/servicos"
+                className="inline-flex items-center gap-2 px-7 py-3 font-black text-sm uppercase tracking-wider hover:opacity-90 transition-opacity"
+                style={{ background: GOLD, color: DARK }}>
+                SABER MAIS <ArrowRight className="w-4 h-4" />
+              </Link>
+            </div>
+
+            {/* ── RIGHT: Hero image ── */}
+            <div className="relative hidden lg:flex items-center justify-end" style={{ minHeight: "82vh" }}>
+              {/* Image with left-to-right gradient mask blending into bg */}
+              <div className="absolute inset-0 z-10 pointer-events-none"
+                style={{ background: "linear-gradient(to right, #23086B 0%, transparent 35%)" }} />
+              <div className="absolute bottom-0 left-0 right-0 z-10 pointer-events-none"
+                style={{ background: "linear-gradient(to top, #23086B 0%, transparent 30%)" }} />
+              <img
+                src="/assets/hero-3adm.png"
+                alt="3ADM — Cidade de Luanda com infraestrutura tecnológica"
+                className="w-full h-full object-cover object-left"
+                style={{ maxHeight: "82vh", opacity: 0.95 }}
+              />
+            </div>
           </div>
         </div>
 
         {/* Wave bottom */}
-        <div className="absolute bottom-0 left-0 right-0">
+        <div className="absolute bottom-0 left-0 right-0 z-20">
           <svg viewBox="0 0 1440 60" preserveAspectRatio="none" fill="white"
             style={{ display: "block", height: 60 }}>
             <path d="M0 60V30C240 0 480 60 720 30 960 0 1200 60 1440 30V60z" />
