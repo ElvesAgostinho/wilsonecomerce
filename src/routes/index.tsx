@@ -22,37 +22,37 @@ const SERVICES = [
     Icon: Server,
     title: "Infraestrutura de TI",
     desc: "Servidores Windows & Linux, storage e soluções de virtualização para a sua empresa.",
-    img: "https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=800&q=80",
+    img: "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&w=800&q=80",
   },
   {
     Icon: Shield,
     title: "Segurança da Informação",
     desc: "Firewalls pfSense & Sophos, VPNs, protecção de endpoints e auditoria de segurança.",
-    img: "https://images.unsplash.com/photo-1614064641938-3bbee52942c7?auto=format&fit=crop&w=800&q=80",
+    img: "https://images.unsplash.com/photo-1510511459019-5d05af948c2c?auto=format&fit=crop&w=800&q=80",
   },
   {
     Icon: Camera,
     title: "Videovigilância CCTV",
     desc: "Sistemas profissionais de câmeras IP, gravação 24/7 e monitorização remota.",
-    img: "https://images.unsplash.com/photo-1584438784894-089d6a62b8fa?auto=format&fit=crop&w=800&q=80",
+    img: "https://images.unsplash.com/photo-1557597774-9d273605dfa9?auto=format&fit=crop&w=800&q=80",
   },
   {
     Icon: Wifi,
     title: "Redes & Wi-Fi",
     desc: "Switches geridos, access points de alta densidade e cobertura para escritórios.",
-    img: "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?auto=format&fit=crop&w=800&q=80",
+    img: "https://images.unsplash.com/photo-1544197150-b99a580bb7a8?auto=format&fit=crop&w=800&q=80",
   },
   {
     Icon: Cloud,
     title: "Nuvem Privada",
     desc: "OpenStack, OwnCloud e soluções de cloud privada — dados sob o seu controlo.",
-    img: "https://images.unsplash.com/photo-1544197150-b99a580bb7a8?auto=format&fit=crop&w=800&q=80",
+    img: "https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=800&q=80",
   },
   {
     Icon: Code2,
     title: "Desenvolvimento de Software",
     desc: "Sistemas de gestão, web design e soluções personalizadas com Dolibarr & Zimbra.",
-    img: "https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=800&q=80",
+    img: "https://images.unsplash.com/photo-1517694712202-14dd9538aa97?auto=format&fit=crop&w=800&q=80",
   },
 ];
 
