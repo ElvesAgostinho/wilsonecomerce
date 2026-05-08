@@ -79,12 +79,13 @@ function HomePage() {
 
   return (
     <div>
-      {/* ═══ 1. HERO — Premium two-column (referência) ═══ */}
+      {/* ═══ 1. HERO — Premium two-column ═══ */}
       <section
-        className="relative overflow-hidden"
+        className="relative"
         style={{
           minHeight: "82vh",
           background: `linear-gradient(125deg, ${NAVY} 0%, #23086B 45%, #2D0E7A 100%)`,
+          overflow: "hidden",
         }}
       >
         {/* Subtle circuit pattern overlay */}
@@ -104,8 +105,8 @@ function HomePage() {
         <div className="absolute -top-32 -left-32 w-[600px] h-[600px] rounded-full pointer-events-none"
           style={{ background: "radial-gradient(circle, rgba(245,196,0,0.08) 0%, transparent 65%)" }} />
 
-        <div className="container mx-auto px-6 relative z-10 h-full">
-          <div className="grid lg:grid-cols-2 gap-0 items-center" style={{ minHeight: "82vh" }}>
+        <div className="relative z-10 h-full" style={{ paddingLeft: "max(1.5rem, calc((100vw - 1280px) / 2 + 1.5rem))", paddingRight: 0 }}>
+          <div className="grid lg:grid-cols-2 gap-0 items-stretch" style={{ minHeight: "82vh" }}>
 
             {/* ── LEFT: Text content ── */}
             <div className="py-14 pr-0 lg:pr-10">
@@ -136,19 +137,22 @@ function HomePage() {
               </div>
             </div>
 
-            {/* ── RIGHT: Hero image ── */}
-            <div className="relative hidden lg:flex items-center justify-end" style={{ minHeight: "82vh" }}>
-              {/* Image with left-to-right gradient mask blending into bg */}
-              <div className="absolute inset-0 z-10 pointer-events-none"
-                style={{ background: "linear-gradient(to right, #23086B 0%, transparent 35%)" }} />
-              <div className="absolute bottom-0 left-0 right-0 z-10 pointer-events-none"
-                style={{ background: "linear-gradient(to top, #23086B 0%, transparent 30%)" }} />
-              <img
-                src="/assets/hero-3adm.png"
-                alt="3ADM — Cidade de Luanda com infraestrutura tecnológica"
-                className="w-full h-full object-cover object-left"
-                style={{ maxHeight: "82vh", opacity: 0.95 }}
-              />
+            {/* ── RIGHT: Hero image — toca borda direita, topo e baixo ── */}
+            <div className="relative hidden lg:block self-stretch">
+              <div className="absolute inset-0 overflow-hidden" style={{ right: "-9999px" }}>
+                {/* Fade esquerda */}
+                <div className="absolute inset-0 z-10 pointer-events-none"
+                  style={{ background: "linear-gradient(to right, #23086B 0%, rgba(35,8,107,0.45) 18%, transparent 45%)" }} />
+                {/* Fade baixo (acima do wave) */}
+                <div className="absolute bottom-0 left-0 right-0 z-10 pointer-events-none"
+                  style={{ height: 80, background: "linear-gradient(to top, #23086B 0%, transparent 100%)" }} />
+                <img
+                  src="/assets/hero-3adm.png"
+                  alt="3ADM — Cidade de Luanda com infraestrutura tecnológica"
+                  className="absolute inset-0 w-full h-full object-cover object-center"
+                  style={{ opacity: 0.95 }}
+                />
+              </div>
             </div>
           </div>
         </div>
