@@ -13,7 +13,9 @@ const GOLD = "#F5C400";
 
 const NAV = [
   { label: "INÍCIO", to: "/" },
-  { label: "ÁREAS DE NEGÓCIO", to: "/produtos" },
+  { label: "PRODUTOS", to: "/produtos" },
+  { label: "SERVIÇOS", to: "/servicos" },
+  { label: "BLOG", to: "/blog" },
   { label: "SOBRE NÓS", to: "/sobre" },
   { label: "CONTACTOS", to: "/contacto" },
 ];

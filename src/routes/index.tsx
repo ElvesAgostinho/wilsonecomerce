@@ -1,11 +1,13 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   ArrowRight, MessageCircle, Shield, Server, Wifi,
-  Camera, Code2, Cloud, CheckCircle2, Phone, Mail, MapPin,
+  Camera, Code2, Cloud, CheckCircle2, Phone, Mail, MapPin, Clock, Calendar,
 } from "lucide-react";
 import { whatsappLink } from "@/lib/format";
 import { ProductCarousel } from "@/components/ProductCarousel";
-import { useNewProducts } from "@/hooks/useProducts";
+import { useNewProducts, useBlogPosts } from "@/hooks/useProducts";
+import { useQuery } from "@tanstack/react-query";
+import { getHighlights } from "@/services/content";
 
 export const Route = createFileRoute("/")({ component: HomePage });
 
@@ -72,6 +74,8 @@ const STATS = [
 /* ══════════════════════════════════════════════════ */
 function HomePage() {
   const { data: newProducts = [], isLoading } = useNewProducts();
+  const { data: highlights = [] } = useQuery({ queryKey: ["highlights",3], queryFn: () => getHighlights(3) });
+  const { data: blogPosts = [] } = useBlogPosts(3);
 
   return (
     <div>
@@ -118,11 +122,18 @@ function HomePage() {
                 Comércio e prestação de serviços especializados em TI.
               </p>
 
-              <Link to="/servicos"
-                className="inline-flex items-center gap-2 px-7 py-3 font-black text-sm uppercase tracking-wider hover:opacity-90 transition-opacity"
-                style={{ background: GOLD, color: DARK }}>
-                SABER MAIS <ArrowRight className="w-4 h-4" />
-              </Link>
+              <div className="flex flex-wrap gap-3">
+                <Link to="/servicos"
+                  className="inline-flex items-center gap-2 px-7 py-3 font-black text-sm uppercase tracking-wider hover:opacity-90 transition-opacity"
+                  style={{ background: GOLD, color: DARK }}>
+                  SABER MAIS <ArrowRight className="w-4 h-4" />
+                </Link>
+                <Link to="/cotacao"
+                  className="inline-flex items-center gap-2 px-7 py-3 font-black text-sm uppercase tracking-wider border-2 text-white hover:bg-white/10 transition-all"
+                  style={{ borderColor: "rgba(255,255,255,0.4)" }}>
+                  SOLICITAR COTAÇÃO
+                </Link>
+              </div>
             </div>
 
             {/* ── RIGHT: Hero image ── */}
@@ -346,7 +357,75 @@ function HomePage() {
         </div>
       </section>
 
-      {/* ═══ 7. CONTACTO STRIP ═══ */}
+      {/* ═══ 7. ACONTECIMENTOS ═══ */}
+      {highlights.length > 0 && (
+        <section className="py-14 bg-white">
+          <div className="container mx-auto px-6">
+            <div className="text-center mb-10">
+              <div className="text-xs font-black tracking-widest mb-2 uppercase" style={{ color: P }}>INSTITUCIONAL</div>
+              <div className="w-12 h-1 mx-auto mb-4" style={{ background: GOLD }} />
+              <h2 className="text-3xl font-black uppercase" style={{ color: DARK }}>ÚLTIMOS ACONTECIMENTOS</h2>
+            </div>
+            <div className="grid md:grid-cols-3 gap-6">
+              {highlights.map((h: any) => (
+                <article key={h.id} className="group bg-white rounded-2xl overflow-hidden shadow-sm border hover:shadow-elevated transition-all">
+                  {h.image_url && (
+                    <div className="aspect-video overflow-hidden">
+                      <img src={h.image_url} alt={h.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
+                    </div>
+                  )}
+                  <div className="p-5">
+                    <span className="text-xs font-black uppercase" style={{ color: P }}>{h.category}</span>
+                    <h3 className="font-black text-base mt-1 mb-2 leading-snug line-clamp-2" style={{ color: DARK }}>{h.title}</h3>
+                    <p className="text-sm text-gray-500 line-clamp-2">{h.excerpt}</p>
+                    <div className="mt-3 flex items-center gap-1 text-xs text-gray-400">
+                      <Calendar className="w-3 h-3" />
+                      {new Date(h.created_at).toLocaleDateString("pt-PT")}
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* ═══ 8. BLOG PREVIEW ═══ */}
+      {blogPosts.length > 0 && (
+        <section className="py-14" style={{ background: "#F5F3FF" }}>
+          <div className="container mx-auto px-6">
+            <div className="flex items-end justify-between mb-10">
+              <div>
+                <div className="text-xs font-black tracking-widest mb-2 uppercase" style={{ color: P }}>CONHECIMENTO</div>
+                <div className="w-12 h-1 mb-4" style={{ background: GOLD }} />
+                <h2 className="text-3xl font-black uppercase" style={{ color: DARK }}>BLOG TÉCNICO</h2>
+              </div>
+              <Link to="/blog" className="hidden md:inline-flex items-center gap-2 text-sm font-black hover:underline" style={{ color: P }}>
+                VER TODOS <ArrowRight className="w-4 h-4" />
+              </Link>
+            </div>
+            <div className="grid md:grid-cols-3 gap-6">
+              {blogPosts.map((a: any) => (
+                <Link key={a.id} to="/blog/$slug" params={{ slug: a.slug }}
+                  className="group bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-elevated transition-all">
+                  <div className="aspect-video overflow-hidden bg-gray-100">
+                    <img src={a.image_url} alt={a.title} loading="lazy" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
+                  </div>
+                  <div className="p-5">
+                    <span className="text-xs font-black uppercase" style={{ color: P }}>{a.category}</span>
+                    <h3 className="font-black text-base mt-1 mb-2 line-clamp-2" style={{ color: DARK }}>{a.title}</h3>
+                    <div className="text-xs text-gray-400 flex items-center gap-1">
+                      <Clock className="w-3 h-3" /> {a.read_time}
+                    </div>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* ═══ 9. CONTACTO STRIP ═══ */}
       <section className="py-14" style={{ background: `linear-gradient(135deg, ${NAVY}, #2D2890)` }}>
         <div className="container mx-auto px-6">
           <div className="grid lg:grid-cols-2 gap-10 items-center">
