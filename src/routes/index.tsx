@@ -224,21 +224,53 @@ function HomePage() {
                 key={svc.title}
                 className={`grid lg:grid-cols-2 gap-10 items-center ${i % 2 === 1 ? "" : ""}`}
               >
-                {/* Image — alternating order */}
-                <div className={`relative group ${i % 2 === 1 ? "lg:order-2" : ""}`}>
-                  <div className="rounded-3xl overflow-hidden shadow-elevated" style={{ height: 300 }}>
-                    <img
-                      src={svc.img}
-                      alt={svc.title}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
-                    />
-                    <div className="absolute inset-0 opacity-20 rounded-3xl"
-                      style={{ background: `linear-gradient(135deg, ${NAVY}, ${P})` }} />
+                {/* Image Collage — alternating order */}
+                <div className={`relative w-full aspect-[4/3] flex items-center justify-center group ${i % 2 === 1 ? "lg:order-2" : ""}`}>
+                  {/* Dotted background pattern (top left) */}
+                  <div className="absolute -top-4 -left-4 w-32 h-32 opacity-30 z-0"
+                       style={{ backgroundImage: `radial-gradient(${NAVY} 2.5px, transparent 2.5px)`, backgroundSize: '16px 16px' }} />
+                  
+                  {/* Dotted background pattern (bottom right) */}
+                  <div className="absolute -bottom-4 -right-4 w-32 h-32 opacity-30 z-0"
+                       style={{ backgroundImage: `radial-gradient(${P} 2.5px, transparent 2.5px)`, backgroundSize: '16px 16px' }} />
+
+                  {/* Collage Wrapper */}
+                  <div className="relative w-[92%] h-[92%] z-10">
+                    <svg width="0" height="0" className="absolute">
+                      <defs>
+                        <clipPath id={`collage-mask-${i}`} clipPathUnits="objectBoundingBox">
+                          {/* Col 1 */}
+                          <rect x="0" y="0.15" width="0.31" height="0.45" />
+                          <rect x="0" y="0.63" width="0.31" height="0.37" />
+                          
+                          {/* Col 2 */}
+                          <rect x="0.34" y="0" width="0.34" height="0.55" />
+                          <rect x="0.34" y="0.58" width="0.34" height="0.42" />
+                          
+                          {/* Col 3 */}
+                          <rect x="0.71" y="0.10" width="0.20" height="0.20" />
+                          <rect x="0.71" y="0.33" width="0.29" height="0.45" />
+                          <rect x="0.71" y="0.81" width="0.26" height="0.15" />
+                        </clipPath>
+                      </defs>
+                    </svg>
+
+                    <div className="absolute inset-0 bg-gray-100" style={{ clipPath: `url(#collage-mask-${i})`, WebkitClipPath: `url(#collage-mask-${i})` }}>
+                      <img
+                        src={svc.img}
+                        alt={svc.title}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-[1.5s]"
+                      />
+                      {/* Subtle overlay */}
+                      <div className="absolute inset-0 opacity-[0.03] group-hover:opacity-10 transition-opacity duration-700"
+                        style={{ background: `linear-gradient(135deg, ${NAVY}, ${P})` }} />
+                    </div>
                   </div>
+
                   {/* Icon badge */}
-                  <div className="absolute -bottom-4 -right-3 w-14 h-14 rounded-2xl flex items-center justify-center shadow-elevated"
+                  <div className="absolute bottom-4 left-4 w-16 h-16 rounded-xl flex items-center justify-center shadow-elevated z-20 transition-transform group-hover:-translate-y-2"
                     style={{ background: GOLD }}>
-                    <svc.Icon className="w-7 h-7" style={{ color: DARK }} />
+                    <svc.Icon className="w-8 h-8" style={{ color: DARK }} />
                   </div>
                 </div>
 
