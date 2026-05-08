@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   ArrowRight, MessageCircle, Shield, Server, Wifi,
-  Camera, Code2, Cloud, CheckCircle2, Phone, Mail, MapPin, Clock, Calendar,
+  Camera, Code2, Cloud, CheckCircle2, Phone, Mail, MapPin, Clock, Calendar, Cpu
 } from "lucide-react";
 import { whatsappLink } from "@/lib/format";
 import { ProductCarousel } from "@/components/ProductCarousel";
@@ -23,6 +23,18 @@ const SERVICES = [
     title: "Infraestrutura de TI",
     desc: "Servidores Windows & Linux, storage e soluções de virtualização para a sua empresa.",
     img: "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&w=800&q=80",
+  },
+  {
+    Icon: Code2,
+    title: "Desenvolvimento de Software",
+    desc: "Sistemas de gestão, web design e soluções personalizadas com Dolibarr & Zimbra.",
+    img: "https://images.unsplash.com/photo-1517694712202-14dd9538aa97?auto=format&fit=crop&w=800&q=80",
+  },
+  {
+    Icon: Cpu,
+    title: "Automações IA",
+    desc: "Chatbots inteligentes, automação de fluxos de trabalho e inteligência artificial aplicada.",
+    img: "https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&w=800&q=80",
   },
   {
     Icon: Shield,
@@ -48,18 +60,20 @@ const SERVICES = [
     desc: "OpenStack, OwnCloud e soluções de cloud privada — dados sob o seu controlo.",
     img: "https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=800&q=80",
   },
-  {
-    Icon: Code2,
-    title: "Desenvolvimento de Software",
-    desc: "Sistemas de gestão, web design e soluções personalizadas com Dolibarr & Zimbra.",
-    img: "https://images.unsplash.com/photo-1517694712202-14dd9538aa97?auto=format&fit=crop&w=800&q=80",
-  },
 ];
 
 const PARTNERS = [
-  "HP", "Microsoft", "OwnCloud", "pfSense",
-  "Zimbra", "Dolibarr", "Sophos", "OpenStack",
-  "Untangle", "XigmaNAS", "FreeNAS",
+  { name: "HP", logo: "https://www.hp.com/c-dam/hp-com/branding/logo/hp-logo.png" },
+  { name: "Microsoft", logo: "https://upload.wikimedia.org/wikipedia/commons/4/44/Microsoft_logo.svg" },
+  { name: "pfSense", logo: "https://www.pfsense.org/img/pfsense-logo.png" },
+  { name: "Sophos", logo: "https://news.sophos.com/wp-content/uploads/2016/11/sophos-logo-color.png" },
+  { name: "Zimbra", logo: "https://www.zimbra.com/wp-content/themes/zimbra/img/logo-zimbra.svg" },
+  { name: "OwnCloud", logo: "https://owncloud.com/wp-content/uploads/2018/11/logo-owncloud-footer.png" },
+  { name: "OpenStack", logo: "https://www.openstack.org/assets/openstack-logo/openstack-logo-full.svg" },
+  { name: "Dolibarr", logo: "https://www.dolibarr.org/images/dolibarr_logo.png" },
+  { name: "Untangle", logo: "https://www.untangle.com/wp-content/uploads/2018/11/untangle_logo.png" },
+  { name: "XigmaNAS", logo: "https://www.xigmanas.com/images/xigmanas_logo.png" },
+  { name: "FreeNAS", logo: "https://www.freenas.org/freenas-logo.png" },
 ];
 
 const STATS = [
@@ -362,95 +376,124 @@ function HomePage() {
       </section>
 
       {/* ═══ 5. SOBRE NÓS STRIP ═══ */}
-      <section className="py-16 bg-white">
+      <section className="py-16 bg-white overflow-hidden">
         <div className="container mx-auto px-6">
-          <div className="grid lg:grid-cols-2 gap-12 items-center">
+          <div className="grid lg:grid-cols-2 gap-16 items-center">
             <div>
-              <div className="text-xs font-black tracking-widest mb-3 uppercase" style={{ color: P }}>
+              <div className="text-xs font-bold tracking-widest mb-3 uppercase" style={{ color: P }}>
                 SOBRE NÓS
               </div>
               <div className="w-12 h-1 mb-5" style={{ background: GOLD }} />
               <h2 className="text-3xl font-bold uppercase leading-tight mb-5" style={{ color: DARK }}>
                 TECNOLOGIA COM <span style={{ color: P }}>EXPERIÊNCIA E INOVAÇÃO</span>
               </h2>
-              <p className="text-gray-500 leading-relaxed mb-4">
+              <p className="text-gray-500 font-light leading-relaxed mb-6 text-lg">
                 Fundada em <strong>junho de 2018</strong>, a 3ADM tem como objetivo principal a
                 comercialização e a prestação de serviços especializados em tecnologia de informação.
                 Contamos com uma equipa técnica altamente qualificada.
               </p>
-              <div className="grid grid-cols-2 gap-2.5 mb-6">
+              
+              {/* Pills / Tags instead of simple checkmarks */}
+              <div className="flex flex-wrap gap-2.5 mb-8">
                 {[
                   "Infraestrutura de TI", "Segurança da Informação",
                   "Videovigilância CCTV", "Servidores Win & Linux",
                   "Desenvolvimento SW", "Nuvem Privada",
                 ].map(e => (
-                  <div key={e} className="flex items-center gap-2 text-sm font-semibold" style={{ color: DARK }}>
-                    <CheckCircle2 className="w-4 h-4 shrink-0" style={{ color: P }} />
+                  <div key={e} className="flex items-center gap-2 text-[13px] font-medium px-4 py-2 rounded-full border border-gray-100 bg-gray-50/80 transition-colors hover:border-purple-200" style={{ color: DARK }}>
+                    <CheckCircle2 className="w-3.5 h-3.5 shrink-0" style={{ color: P }} />
                     {e}
                   </div>
                 ))}
               </div>
+              
               <Link to="/sobre"
-                className="inline-flex items-center gap-2 font-black text-sm px-6 py-3 rounded-xl text-white"
+                className="inline-flex items-center gap-2 font-medium tracking-widest text-sm px-8 py-3.5 rounded-xl text-white hover:shadow-lg transition-all"
                 style={{ background: `linear-gradient(135deg, ${NAVY}, ${P})` }}>
                 SABER MAIS <ArrowRight className="w-4 h-4" />
               </Link>
             </div>
 
-            {/* Photo collage */}
-            <div className="relative">
-              <div className="grid grid-cols-2 gap-3" style={{ height: "380px" }}>
-                <div className="row-span-2 rounded-3xl overflow-hidden shadow-elevated">
-                  <img src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=600&q=80"
-                    alt="3ADM equipa" className="w-full h-full object-cover" />
-                </div>
-                <div className="rounded-3xl overflow-hidden">
-                  <img src="https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=400&q=80"
-                    alt="Infraestrutura" className="w-full h-full object-cover" />
-                </div>
-                <div className="rounded-3xl overflow-hidden">
-                  <img src="https://images.unsplash.com/photo-1517694712202-14dd9538aa97?auto=format&fit=crop&w=400&q=80"
-                    alt="Tecnologia" className="w-full h-full object-cover" />
+            {/* Photo collage — SISTEC Style */}
+            <div className="relative w-full aspect-square flex items-center justify-center group">
+              {/* Dotted background pattern */}
+              <div className="absolute -top-8 -left-8 w-40 h-40 opacity-30 z-0"
+                   style={{ backgroundImage: `radial-gradient(${NAVY} 2.5px, transparent 2.5px)`, backgroundSize: '16px 16px' }} />
+              <div className="absolute -bottom-8 -right-8 w-40 h-40 opacity-30 z-0"
+                   style={{ backgroundImage: `radial-gradient(${GOLD} 2.5px, transparent 2.5px)`, backgroundSize: '16px 16px' }} />
+
+              {/* Collage Wrapper */}
+              <div className="relative w-[95%] h-[95%] z-10">
+                <svg width="0" height="0" className="absolute">
+                  <defs>
+                    {/* A slightly different mask for variety (more balanced blocks) */}
+                    <clipPath id="sobre-mask" clipPathUnits="objectBoundingBox">
+                      <rect x="0" y="0.05" width="0.48" height="0.60" />
+                      <rect x="0" y="0.68" width="0.48" height="0.32" />
+                      
+                      <rect x="0.51" y="0" width="0.49" height="0.45" />
+                      <rect x="0.51" y="0.48" width="0.49" height="0.47" />
+                    </clipPath>
+                  </defs>
+                </svg>
+
+                <div className="absolute inset-0 bg-gray-100" style={{ clipPath: `url(#sobre-mask)`, WebkitClipPath: `url(#sobre-mask)` }}>
+                  <img
+                    src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=800&q=80"
+                    alt="3ADM Equipa Técnica"
+                    className="w-full h-full object-cover grayscale-[10%] group-hover:grayscale-0 group-hover:scale-105 transition-transform duration-[1.5s]"
+                  />
+                  <div className="absolute inset-0 opacity-[0.02] group-hover:opacity-[0.08] transition-opacity duration-700"
+                    style={{ background: `linear-gradient(135deg, ${NAVY}, ${P})` }} />
                 </div>
               </div>
-              <div className="absolute -bottom-5 right-6 rounded-2xl p-4 text-center shadow-elevated"
-                style={{ background: `linear-gradient(135deg, ${P}, ${NAVY})` }}>
-                <div className="text-2xl font-black text-white">2018</div>
-                <div className="text-[10px] font-bold text-white/60 uppercase tracking-widest">Fundada em Junho</div>
+
+              {/* Elegant Glassmorphism Badge */}
+              <div className="absolute bottom-4 left-4 lg:-left-6 rounded-2xl p-5 text-center shadow-2xl backdrop-blur-md border border-white/20 z-20 transition-transform group-hover:-translate-y-2"
+                style={{ background: `rgba(26, 31, 110, 0.85)` }}>
+                <div className="text-3xl font-bold text-white mb-1" style={{ color: GOLD }}>2018</div>
+                <div className="text-[10px] font-semibold text-white/90 uppercase tracking-widest">Fundada em Junho</div>
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* ═══ 6. PARCEIROS ═══ */}
-      <section className="py-12 border-t border-b" style={{ borderColor: "#EDE9F8" }}>
-        <div className="container mx-auto px-6">
-          <div className="text-center mb-8">
-            <div className="text-xs font-black tracking-widest mb-2 uppercase" style={{ color: P }}>ECOSSISTEMA</div>
-            <div className="w-12 h-1 mx-auto mb-4" style={{ background: GOLD }} />
-            <h2 className="text-2xl font-bold uppercase" style={{ color: DARK }}>PARCERIAS ESTRATÉGICAS</h2>
-          </div>
-          <div className="flex flex-wrap justify-center gap-3">
-            {PARTNERS.map(name => (
-              <div key={name}
-                className="px-5 py-2.5 rounded-xl border font-black text-sm cursor-default transition-all hover:shadow-elevated hover:-translate-y-0.5"
-                style={{ borderColor: "#E5E0F0", color: DARK }}
-                onMouseEnter={e => {
-                  (e.currentTarget as HTMLElement).style.borderColor = P;
-                  (e.currentTarget as HTMLElement).style.color = P;
-                  (e.currentTarget as HTMLElement).style.background = "#F5F0FF";
-                }}
-                onMouseLeave={e => {
-                  (e.currentTarget as HTMLElement).style.borderColor = "#E5E0F0";
-                  (e.currentTarget as HTMLElement).style.color = DARK;
-                  (e.currentTarget as HTMLElement).style.background = "transparent";
-                }}
+      {/* ═══ 6. PARCEIROS — Carrossel Dinâmico SISTEC Style ═══ */}
+      <section className="py-16 bg-white overflow-hidden border-t border-b border-gray-100">
+        <div className="container mx-auto px-6 mb-10 text-center">
+          <div className="text-xs font-bold tracking-widest mb-3 uppercase" style={{ color: P }}>ECOSSISTEMA</div>
+          <div className="w-12 h-1 mx-auto mb-5" style={{ background: GOLD }} />
+          <h2 className="text-2xl font-bold uppercase" style={{ color: DARK }}>PARCERIAS ESTRATÉGICAS</h2>
+        </div>
+        
+        <div className="relative flex overflow-x-hidden group">
+          {/* Marquee Container */}
+          <div className="animate-marquee flex items-center gap-24 whitespace-nowrap py-12">
+            {[...PARTNERS, ...PARTNERS].map((p, index) => (
+              <div 
+                key={`${p.name}-${index}`} 
+                className="flex items-center justify-center transition-all duration-500 hover:scale-110 min-w-[200px]"
               >
-                {name}
+                <img 
+                  src={p.logo} 
+                  alt={p.name} 
+                  className="h-14 md:h-16 w-auto object-contain"
+                  onError={(e) => {
+                    const target = e.target as HTMLImageElement;
+                    target.style.display = 'none';
+                    if (target.parentElement) {
+                      target.parentElement.innerHTML = `<span class="text-xl font-black text-navy-900">${p.name}</span>`;
+                    }
+                  }}
+                />
               </div>
             ))}
           </div>
+          
+          {/* Overlay Gradients for smooth fade effect */}
+          <div className="absolute inset-y-0 left-0 w-32 bg-gradient-to-r from-white to-transparent z-10 pointer-events-none" />
+          <div className="absolute inset-y-0 right-0 w-32 bg-gradient-to-l from-white to-transparent z-10 pointer-events-none" />
         </div>
       </section>
 
