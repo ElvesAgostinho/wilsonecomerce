@@ -267,6 +267,69 @@ function HomePage() {
         </div>
       </section>
 
+      {/* ═══ 4b. BARRA DE SERVIÇOS / TRUST BAR ═══ */}
+      <section className="bg-white border-y" style={{ borderColor: "#EDE9F8" }}>
+        <div className="container mx-auto px-6 py-5">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-0 divide-x" style={{ divideColor: "#EDE9F8" }}>
+            {[
+              {
+                icon: (
+                  <svg viewBox="0 0 40 40" className="w-10 h-10" fill="none">
+                    <circle cx="20" cy="20" r="20" fill="#F5F0FF" />
+                    <path d="M20 12c-4.4 0-8 3.6-8 8s3.6 8 8 8 8-3.6 8-8-3.6-8-8-8zm0 14c-3.3 0-6-2.7-6-6s2.7-6 6-6 6 2.7 6 6-2.7 6-6 6z" fill="#6B21A8"/>
+                    <path d="M20 16v4l3 2-1 1.7-3.5-2.2V16H20z" fill="#F5C400"/>
+                  </svg>
+                ),
+                label: "Entrega Rápida",
+                sub: "Luanda 24-48h · País 3-5 dias",
+              },
+              {
+                icon: (
+                  <svg viewBox="0 0 40 40" className="w-10 h-10" fill="none">
+                    <circle cx="20" cy="20" r="20" fill="#F5F0FF" />
+                    <path d="M20 11l-9 4v6c0 5 3.8 9.7 9 11 5.2-1.3 9-6 9-11v-6l-9-4z" fill="#6B21A8" opacity=".2"/>
+                    <path d="M20 13l-7 3.1v4.9c0 3.9 3 7.6 7 8.6 4-1 7-4.7 7-8.6v-4.9L20 13z" fill="#6B21A8"/>
+                    <path d="M17 20l2 2 4-4" stroke="#F5C400" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                  </svg>
+                ),
+                label: "Garantia Oficial",
+                sub: "12 meses do fabricante",
+              },
+              {
+                icon: (
+                  <svg viewBox="0 0 40 40" className="w-10 h-10" fill="none">
+                    <circle cx="20" cy="20" r="20" fill="#F5F0FF" />
+                    <path d="M20 11c-2.8 0-5 2.2-5 5 0 1.9 1 3.5 2.5 4.4V22l-4 2v3h13v-3l-4-2v-1.6C24 19.5 25 17.9 25 16c0-2.8-2.2-5-5-5z" fill="#6B21A8"/>
+                    <circle cx="26" cy="26" r="5" fill="#F5C400"/>
+                    <path d="M24 26l1.5 1.5L28 24" stroke="#1A1F6E" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                  </svg>
+                ),
+                label: "Devoluções",
+                sub: "No prazo de 7 dias",
+              },
+              {
+                icon: (
+                  <svg viewBox="0 0 40 40" className="w-10 h-10" fill="none">
+                    <circle cx="20" cy="20" r="20" fill="#F5F0FF" />
+                    <path d="M28 25.4l-3.5-.4c-.8-.1-1.6.2-2.2.8l-2.5 2.5c-3.7-1.9-6.7-4.9-8.6-8.6l2.5-2.5c.6-.6.9-1.4.8-2.2L14.1 11c-.2-1-.9-1.7-2-1.7H10c-1.1 0-2 .9-2 2 0 10 8 18 18 18 1.1 0 2-.9 2-2v-2c.1-1-.6-1.8-1.6-1.9h-.4z" fill="#6B21A8"/>
+                  </svg>
+                ),
+                label: "Call Center",
+                sub: "+244 950 612 310",
+              },
+            ].map(({ icon, label, sub }) => (
+              <div key={label} className="flex items-center gap-4 px-6 py-4 hover:bg-purple-50 transition-colors group">
+                <div className="shrink-0 group-hover:scale-110 transition-transform">{icon}</div>
+                <div>
+                  <div className="font-black text-sm" style={{ color: "#1A1F6E" }}>{label}</div>
+                  <div className="text-xs text-gray-500 mt-0.5">{sub}</div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* ═══ 5. SOBRE NÓS STRIP ═══ */}
       <section className="py-16 bg-white">
         <div className="container mx-auto px-6">
