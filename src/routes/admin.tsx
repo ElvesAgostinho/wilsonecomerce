@@ -17,7 +17,7 @@ import {
   LayoutDashboard, Package, ShoppingBag, Users, FileText, Newspaper,
   Star, Banknote, LogOut, AlertTriangle, Loader2, Check,
   X, Eye, ChevronRight, TrendingUp, BarChart3, Tag, UserCog,
-  Building2, Ticket, Mail, MessageCircle,
+  Building2, Ticket, Mail, MessageCircle, Lock, Home,
 } from "lucide-react";
 
 export const Route = createFileRoute("/admin")({ component: Admin });
@@ -73,23 +73,28 @@ function Admin() {
     navigate({ to: "/" });
   };
 
-  const { data: kpis } = useQuery({ queryKey: ["admin", "kpis"], queryFn: getDashboardKPIs, enabled: isAdmin });
-  const { data: orders = [] } = useQuery({ queryKey: ["admin","orders"], queryFn: () => getAllOrders({ limit: 50 }), enabled: isAdmin && tab === "orders" });
+  const { data: kpis, isError: kpiError } = useQuery({ queryKey: ["admin", "kpis"], queryFn: getDashboardKPIs, enabled: isAdmin });
+  const { data: orders = [], isError: orderError } = useQuery({ queryKey: ["admin","orders"], queryFn: () => getAllOrders({ limit: 50 }), enabled: isAdmin && tab === "orders" });
   const { data: customers = [] } = useQuery({ queryKey: ["admin","customers"], queryFn: () => getAllCustomers(50), enabled: isAdmin && tab === "customers" });
-  const { data: quotations = [] } = useQuery({ queryKey: ["admin","quotations"], queryFn: adminGetQuotations, enabled: isAdmin && tab === "quotations" });
+  const { data: quotations = [], isError: quoteError } = useQuery({ queryKey: ["admin","quotations"], queryFn: adminGetQuotations, enabled: isAdmin && tab === "quotations" });
 
   const updateStatus = useMutation({
     mutationFn: ({ id, status }: any) => updateOrderStatus(id, status, undefined, profile?.id),
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ["admin","orders"] }); toast.success("Status actualizado"); },
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ["admin","orders"] }); toast.success("Status atualizado"); },
   });
 
-  if (loading) return <div className="min-h-screen flex items-center justify-center"><Loader2 className="w-8 h-8 animate-spin" style={{ color: P }} /></div>;
+  const isError = kpiError || orderError || quoteError;
+
+  if (loading) return <div className="min-h-screen flex items-center justify-center bg-white"><Loader2 className="w-10 h-10 animate-spin text-primary" /></div>;
 
   if (!isAdmin) return (
-    <div className="min-h-screen flex flex-col items-center justify-center gap-4">
-      <AlertTriangle className="w-12 h-12 text-red-500" />
-      <h1 className="text-2xl font-black">Acesso Negado</h1>
-      <Link to="/" className="px-5 py-2.5 rounded-xl text-white font-bold text-sm" style={{ background: P }}>Voltar à Loja</Link>
+    <div className="min-h-screen flex flex-col items-center justify-center p-4 text-center">
+      <div className="w-20 h-20 bg-red-50 rounded-full flex items-center justify-center mb-4"><Lock className="w-10 h-10 text-red-500" /></div>
+      <h1 className="text-2xl font-bold mb-2">Acesso Restrito</h1>
+      <p className="text-muted-foreground mb-6 max-w-sm">Esta área é exclusiva para administradores da 3ADM. Verifique as suas credenciais.</p>
+      <Link to="/" className="inline-flex items-center gap-2 bg-primary text-white px-6 py-2.5 rounded-full font-bold hover:bg-primary-dark transition-all shadow-lg">
+        <Home className="w-4 h-4" /> Voltar à Loja
+      </Link>
     </div>
   );
 

@@ -1,47 +1,39 @@
 import { Link } from "@tanstack/react-router";
 
-/**
- * Logo3ADM — Visual overflow technique
- *
- * The trick: `transform: scale(factor)` enlarges the logo VISUALLY
- * without changing its layout box.  The element still occupies the
- * same amount of space in the flex row, so the nav/icons are never
- * displaced.  The header must NOT have `overflow: hidden` (it doesn't).
- *
- * Size guide (layout height → visual height):
- *  sm  → 44px layout  · scale 1.0  → renders at  44px
- *  md  → 64px layout  · scale 1.5  → renders at  96px  ← header usage
- *  lg  → 80px layout  · scale 1.6  → renders at 128px
- */
-
-const SIZES: Record<
-  "sm" | "md" | "lg",
-  { layoutH: number; scale: number; reservedW: number }
-> = {
+const SIZES: Record<"sm" | "md" | "lg", { layoutH: number; scale: number; reservedW: number }> = {
   sm: { layoutH: 44, scale: 1.0,  reservedW: 120 },
-  md: { layoutH: 64, scale: 1.55, reservedW: 160 }, // main header
+  md: { layoutH: 64, scale: 1.55, reservedW: 160 },
   lg: { layoutH: 80, scale: 1.6,  reservedW: 200 },
 };
 
-export function Logo3ADM({ size = "md" }: { size?: "sm" | "md" | "lg" }) {
+interface LogoProps {
+  size?: "sm" | "md" | "lg";
+  className?: string;
+}
+
+/**
+ * 3ADM Official Logo Component
+ *
+ * Uses a visual scaling trick: the image is scaled up visually via CSS `transform: scale()`
+ * while the layout box stays fixed, keeping the header layout stable.
+ *
+ * Usage: <Logo3ADM size="md" />
+ */
+export function Logo3ADM({ size = "md", className = "" }: LogoProps) {
   const { layoutH, scale, reservedW } = SIZES[size];
 
   return (
     <Link
       to="/"
-      className="shrink-0"
+      className={`shrink-0 ${className}`}
       style={{
-        /**
-         * The link wrapper is an IN-FLOW flex item.
-         * Its layout dimensions are fixed so it never shifts siblings.
-         */
         display: "inline-flex",
         alignItems: "center",
         justifyContent: "flex-start",
         position: "relative",
         height: layoutH,
         width: reservedW,
-        overflow: "visible", // let the scaled image bleed outside
+        overflow: "visible",
       }}
     >
       <img
@@ -49,14 +41,6 @@ export function Logo3ADM({ size = "md" }: { size?: "sm" | "md" | "lg" }) {
         alt="3ADM — Impulsionando o Sucesso Tecnológico"
         draggable={false}
         style={{
-          /**
-           * Position the image absolutely so its natural size doesn't
-           * interfere with layout, then centre it within the wrapper
-           * and scale it up visually.
-           *
-           * transform-origin: left center  → scales toward the right,
-           * keeping the left edge anchored (natural for a header logo).
-           */
           position: "absolute",
           top: "50%",
           left: 0,
@@ -65,8 +49,11 @@ export function Logo3ADM({ size = "md" }: { size?: "sm" | "md" | "lg" }) {
           objectFit: "contain",
           transform: `translateY(-50%) scale(${scale})`,
           transformOrigin: "left center",
-          // Smooth appearance on load
-          imageRendering: "high-quality",
+          imageRendering: "auto",
+        }}
+        onError={(e) => {
+          const target = e.target as HTMLImageElement;
+          target.src = "https://placehold.co/400x120/1A1F6E/FFFFFF?text=3ADM";
         }}
       />
     </Link>

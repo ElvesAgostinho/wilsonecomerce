@@ -36,13 +36,14 @@ export function ProductCard({ product }: { product: Product }) {
               loading="lazy"
               className="w-full h-full object-cover group-hover:scale-105 transition-transform"
               onError={(e) => {
-                (e.target as HTMLImageElement).style.display = "none";
-                (e.target as HTMLImageElement).nextElementSibling?.classList.remove("hidden");
+                const target = e.target as HTMLImageElement;
+                target.style.display = "none";
+                target.parentElement?.querySelector(".img-placeholder")?.classList.remove("hidden");
               }}
             />
           ) : null}
           {/* Placeholder shown when no image or image fails */}
-          <div className={`absolute inset-0 flex flex-col items-center justify-center bg-gradient-to-br from-purple-50 to-indigo-100 ${mainImage ? "hidden" : ""}`}>
+          <div className={`img-placeholder absolute inset-0 flex flex-col items-center justify-center bg-gradient-to-br from-purple-50 to-indigo-100 ${mainImage ? "hidden" : ""}`}>
             <svg className="w-14 h-14 mb-2 opacity-25" viewBox="0 0 24 24" fill="none" stroke="#6B21A8" strokeWidth="1.2">
               <rect x="3" y="3" width="18" height="18" rx="3"/>
               <circle cx="8.5" cy="8.5" r="1.5"/>

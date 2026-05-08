@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { Package, Heart, MapPin, User, LogOut, Lock, Loader2, Clock, MessageCircle } from "lucide-react";
 import { useCart } from "@/store/cart";
 import { useAuth } from "@/hooks/useAuth";
@@ -150,7 +150,13 @@ function LoginForm({ onSuccess }: { onSuccess: () => void }) {
 function Account() {
   const { wishlist } = useCart();
   const { user, profile, loading, signOut } = useAuth();
+  const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState("orders");
+
+  const handleLogout = async () => {
+    await signOut();
+    navigate({ to: "/" });
+  };
 
   // Get wishlist products from DB
   const { data: allProducts = [] } = useProducts({ limit: 100 });
@@ -199,7 +205,7 @@ function Account() {
               <Icon className="w-4 h-4" /> {label}
             </button>
           ))}
-          <button onClick={() => signOut()} className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm hover:bg-accent text-destructive mt-2">
+          <button onClick={handleLogout} className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm hover:bg-accent text-destructive mt-2">
             <LogOut className="w-4 h-4" /> Sair
           </button>
         </aside>

@@ -1,4 +1,4 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { ShoppingCart, User, Search, Menu, X, LogOut, Phone, Mail } from "lucide-react";
 import { useState, useRef, useEffect } from "react";
 import { useCart } from "@/store/cart";
@@ -31,6 +31,13 @@ export function Header() {
 
   const { data: searchResults = [] } = useProductSearch(searchQ);
   const { user, profile, isAdmin, signOut } = useAuth();
+  const navigate = useNavigate();
+
+  const handleLogout = async () => {
+    await signOut();
+    navigate({ to: "/" });
+    setOpen(false);
+  };
 
   useEffect(() => {
     const h = (e: MouseEvent) => {
@@ -176,7 +183,7 @@ export function Header() {
                     <span className="hidden xl:block">{profile?.full_name?.split(" ")[0]}</span>
                   </Link>
                   <button
-                    onClick={() => signOut()}
+                    onClick={handleLogout}
                     className="p-2 hover:bg-red-50 rounded-xl text-gray-300 hover:text-red-500 transition-colors">
                     <LogOut className="w-4 h-4" />
                   </button>
@@ -220,7 +227,7 @@ export function Header() {
             📞 (+244) 950 612 310 · ✉️ comercial@3adm.co.ao
           </div>
           {user
-            ? <button onClick={() => { signOut(); setOpen(false); }}
+            ? <button onClick={handleLogout}
               className="block w-full text-left px-5 py-3.5 text-sm font-bold text-red-500">Sair</button>
             : <Link to="/conta" onClick={() => setOpen(false)}
               className="block px-5 py-3.5 text-sm font-black" style={{ color: P }}>

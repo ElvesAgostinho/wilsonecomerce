@@ -21,8 +21,8 @@ function Contacto() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!form.nome || !form.telefone || !form.assunto) {
-      toast.error("Preencha os campos obrigatórios.");
+    if (!form.nome || !form.email || !form.telefone || !form.assunto) {
+      toast.error("Preencha todos os campos obrigatórios (Nome, Email, Telefone e Assunto).");
       return;
     }
     setLoading(true);
@@ -122,8 +122,8 @@ function Contacto() {
                     </div>
                     <div className="grid sm:grid-cols-2 gap-4">
                       <div>
-                        <label className="block text-xs font-black uppercase tracking-wide mb-1.5" style={{ color: DARK }}>Email</label>
-                        <input type="email" value={form.email} onChange={f("email")} className="w-full border rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-purple-400"
+                        <label className="block text-xs font-black uppercase tracking-wide mb-1.5" style={{ color: DARK }}>Email *</label>
+                        <input type="email" value={form.email} onChange={f("email")} required className="w-full border rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-purple-400"
                           style={{ borderColor: "#E5E0F0" }} placeholder="email@empresa.ao" />
                       </div>
                       <div>

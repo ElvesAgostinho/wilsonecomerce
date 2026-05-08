@@ -63,17 +63,16 @@ const SERVICES = [
 ];
 
 const PARTNERS = [
-  { name: "HP", logo: "https://upload.wikimedia.org/wikipedia/commons/a/ad/HP_logo_2012.svg" },
-  { name: "Microsoft", logo: "https://upload.wikimedia.org/wikipedia/commons/4/44/Microsoft_logo.svg" },
-  { name: "pfSense", logo: "https://www.pfsense.org/img/pfsense-logo.png" },
-  { name: "Sophos", logo: "https://news.sophos.com/wp-content/uploads/2016/11/sophos-logo-color.png" },
-  { name: "Zimbra", logo: "https://www.zimbra.com/wp-content/themes/zimbra/img/logo-zimbra.svg" },
-  { name: "OwnCloud", logo: "https://owncloud.com/wp-content/uploads/2018/11/logo-owncloud-footer.png" },
-  { name: "OpenStack", logo: "https://www.openstack.org/assets/openstack-logo/openstack-logo-full.svg" },
-  { name: "Dolibarr", logo: "https://www.dolibarr.org/images/dolibarr_logo.png" },
-  { name: "Untangle", logo: "https://www.untangle.com/wp-content/uploads/2018/11/untangle_logo.png" },
-  { name: "XigmaNAS", logo: "https://www.xigmanas.com/images/xigmanas_logo.png" },
-  { name: "TrueNAS", logo: "https://www.truenas.com/wp-content/uploads/2020/06/TrueNAS_Logo_Horizontal_Color.png" },
+  { name: "HP", logo: "https://logo.clearbit.com/hp.com" },
+  { name: "Microsoft", logo: "https://logo.clearbit.com/microsoft.com" },
+  { name: "Cisco", logo: "https://logo.clearbit.com/cisco.com" },
+  { name: "Ubiquiti", logo: "https://logo.clearbit.com/ui.com" },
+  { name: "Sophos", logo: "https://logo.clearbit.com/sophos.com" },
+  { name: "PfSense", logo: "https://logo.clearbit.com/pfsense.org" },
+  { name: "TrueNAS", logo: "https://logo.clearbit.com/truenas.com" },
+  { name: "Zimbra", logo: "https://logo.clearbit.com/zimbra.com" },
+  { name: "OpenStack", logo: "https://logo.clearbit.com/openstack.org" },
+  { name: "Dolibarr", logo: "https://logo.clearbit.com/dolibarr.org" },
 ];
 
 const STATS = [
