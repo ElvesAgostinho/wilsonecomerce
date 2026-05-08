@@ -43,7 +43,7 @@ function Checkout() {
     if (items.length === 0) { toast.error("O carrinho está vazio"); return; }
     setLoading(true);
     try {
-      const { order_number, id: orderId } = await createOrder({
+      const { order_number, order } = await createOrder({
         user_id: user?.id,
         guest_email: !user ? form.email : undefined,
         guest_phone: !user ? form.phone : undefined,
@@ -72,7 +72,7 @@ function Checkout() {
         notes: form.notes,
       });
       setConfirmedOrder(order_number);
-      setConfirmedOrderId((orderId as any) ?? null);
+      setConfirmedOrderId(order?.id ?? null);
       cartActions.clear();
       setStep(3);
     } catch (err: any) {
