@@ -151,13 +151,11 @@ export async function createQuotation(data: {
   user_id?: string;
   file_urls?: string[];
 }) {
-  const { data: result, error } = await supabase
+  const { error } = await supabase
     .from("quotations")
-    .insert(data)
-    .select()
-    .single();
+    .insert(data);
   if (error) throw error;
-  return result;
+  return true;
 }
 
 export async function uploadQuotationFile(file: File, ref: string): Promise<string> {
