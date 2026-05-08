@@ -104,16 +104,11 @@ function HomePage() {
               className="w-full h-full object-cover object-left-top animate-slow-zoom"
               style={{ opacity: 0.88, transformOrigin: "center right" }}
             />
-            {/* Efeitos de Luzes flutuantes sobre a imagem */}
-            <div className="absolute top-[20%] right-[30%] w-32 h-32 rounded-full mix-blend-screen pointer-events-none animate-float-light"
-                 style={{ background: "radial-gradient(circle, rgba(147,51,234,0.4) 0%, transparent 70%)" }} />
-            <div className="absolute top-[50%] right-[10%] w-48 h-48 rounded-full mix-blend-screen pointer-events-none animate-float-light-reverse"
-                 style={{ background: "radial-gradient(circle, rgba(59,130,246,0.3) 0%, transparent 70%)" }} />
           </div>
         </div>
 
         {/* Subtle circuit pattern overlay */}
-        <div className="absolute inset-0 pointer-events-none animate-hex-pulse">
+        <div className="absolute inset-0 pointer-events-none" style={{ opacity: 0.05 }}>
           <svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
             <defs>
               <pattern id="hex2" width="70" height="60" patternUnits="userSpaceOnUse">
