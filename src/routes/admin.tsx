@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -53,9 +53,14 @@ function KpiCard({ icon: Icon, label, value, color }: any) {
 
 function Admin() {
   const { profile, loading, isAdmin, signOut } = useAuth();
+  const navigate = useNavigate();
   const [tab, setTab] = useState("dashboard");
-  const [sidebarOpen, setSidebarOpen] = useState(true);
   const qc = useQueryClient();
+
+  const handleSignOut = async () => {
+    await signOut();
+    navigate({ to: "/" });
+  };
 
   const { data: kpis } = useQuery({ queryKey: ["admin", "kpis"], queryFn: getDashboardKPIs, enabled: isAdmin });
   const { data: orders = [] } = useQuery({ queryKey: ["admin","orders"], queryFn: () => getAllOrders({ limit: 50 }), enabled: isAdmin && tab === "orders" });
@@ -120,7 +125,7 @@ function Admin() {
         </div>
         <div className="px-3 py-4 border-t border-white/10">
           <div className="px-4 py-2 text-xs text-white/40 mb-2">{profile?.full_name}</div>
-          <button onClick={() => signOut()} className="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm text-red-400 hover:bg-red-500/10 transition-all">
+          <button onClick={handleSignOut} className="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm text-red-400 hover:bg-red-500/10 transition-all">
             <LogOut className="w-4 h-4" /> Sair
           </button>
           <Link to="/" className="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm text-white/40 hover:text-white/70 mt-1">

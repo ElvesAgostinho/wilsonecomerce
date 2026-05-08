@@ -88,6 +88,25 @@ function HomePage() {
           overflow: "hidden",
         }}
       >
+        {/* ── Hero image — absolute na metade direita da section ── */}
+        <div className="absolute inset-0 hidden lg:block pointer-events-none">
+          {/* A imagem ocupa só a metade direita */}
+          <div className="absolute top-0 bottom-0 right-0" style={{ left: "50%" }}>
+            {/* Fade esquerda para fundir com o gradiente */}
+            <div className="absolute inset-0 z-10"
+              style={{ background: "linear-gradient(to right, #23086B 0%, rgba(35,8,107,0.6) 15%, transparent 45%)" }} />
+            {/* Fade baixo */}
+            <div className="absolute bottom-0 left-0 right-0 z-10"
+              style={{ height: 80, background: "linear-gradient(to top, #23086B 0%, transparent 100%)" }} />
+            <img
+              src="/assets/hero-3adm.png"
+              alt="3ADM — Data center e infraestrutura tecnológica"
+              className="w-full h-full object-cover object-left-top"
+              style={{ opacity: 0.88 }}
+            />
+          </div>
+        </div>
+
         {/* Subtle circuit pattern overlay */}
         <div className="absolute inset-0 pointer-events-none" style={{ opacity: 0.05 }}>
           <svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
@@ -105,52 +124,33 @@ function HomePage() {
         <div className="absolute -top-32 -left-32 w-[600px] h-[600px] rounded-full pointer-events-none"
           style={{ background: "radial-gradient(circle, rgba(245,196,0,0.08) 0%, transparent 65%)" }} />
 
-        <div className="relative z-10 h-full" style={{ paddingLeft: "max(1.5rem, calc((100vw - 1280px) / 2 + 1.5rem))", paddingRight: 0 }}>
-          <div className="grid lg:grid-cols-2 gap-0 items-stretch" style={{ minHeight: "82vh" }}>
+        {/* ── Text content — apenas metade esquerda ── */}
+        <div className="relative z-10" style={{ paddingLeft: "max(1.5rem, calc((100vw - 1280px) / 2 + 1.5rem))", paddingRight: 0 }}>
+          <div className="max-w-[50%] py-24 pr-10" style={{ minHeight: "82vh", display: "flex", flexDirection: "column", justifyContent: "center" }}>
+            <h1 className="font-black text-white uppercase leading-tight mb-4"
+              style={{ fontSize: "clamp(2rem, 4vw, 3.2rem)" }}>
+              Impulsionando o
+              <span className="block" style={{ color: GOLD }}>Sucesso</span>
+              Tecnológico
+            </h1>
 
-            {/* ── LEFT: Text content ── */}
-            <div className="py-14 pr-0 lg:pr-10">
-              <h1 className="font-black text-white uppercase leading-tight mb-4"
-                style={{ fontSize: "clamp(2rem, 4vw, 3.2rem)" }}>
-                Impulsionando o
-                <span className="block" style={{ color: GOLD }}>Sucesso</span>
-                Tecnológico
-              </h1>
+            <div className="mb-5" style={{ width: 55, height: 4, background: GOLD }} />
 
-              <div className="mb-5" style={{ width: 55, height: 4, background: GOLD }} />
+            <p className="text-white/65 leading-relaxed mb-8 max-w-xs" style={{ fontSize: "0.95rem" }}>
+              Comércio e prestação de serviços especializados em TI.
+            </p>
 
-              <p className="text-white/65 leading-relaxed mb-8 max-w-xs" style={{ fontSize: "0.95rem" }}>
-                Comércio e prestação de serviços especializados em TI.
-              </p>
-
-              <div className="flex flex-wrap gap-3">
-                <Link to="/servicos"
-                  className="inline-flex items-center gap-2 px-7 py-3 font-black text-sm uppercase tracking-wider hover:opacity-90 transition-opacity"
-                  style={{ background: GOLD, color: DARK }}>
-                  SABER MAIS <ArrowRight className="w-4 h-4" />
-                </Link>
-                <Link to="/cotacao"
-                  className="inline-flex items-center gap-2 px-7 py-3 font-black text-sm uppercase tracking-wider border-2 text-white hover:bg-white/10 transition-all"
-                  style={{ borderColor: "rgba(255,255,255,0.4)" }}>
-                  SOLICITAR COTAÇÃO
-                </Link>
-              </div>
-            </div>
-
-            {/* ── RIGHT: Hero image — toca borda direita, topo e baixo ── */}
-            <div className="relative hidden lg:block self-stretch">
-              <div className="absolute inset-0 overflow-hidden" style={{ right: "-9999px" }}>
-                <div className="absolute inset-0 z-10 pointer-events-none"
-                  style={{ background: "linear-gradient(to right, #23086B 0%, rgba(35,8,107,0.5) 18%, transparent 42%)" }} />
-                <div className="absolute bottom-0 left-0 right-0 z-10 pointer-events-none"
-                  style={{ height: 80, background: "linear-gradient(to top, #23086B 0%, transparent 100%)" }} />
-                <img
-                  src="/assets/hero-3adm.png"
-                  alt="3ADM — Data center e infraestrutura tecnológica"
-                  className="absolute inset-0 w-full h-full object-cover object-left-top"
-                  style={{ opacity: 0.9 }}
-                />
-              </div>
+            <div className="flex flex-wrap gap-3">
+              <Link to="/servicos"
+                className="inline-flex items-center gap-2 px-7 py-3 font-black text-sm uppercase tracking-wider hover:opacity-90 transition-opacity"
+                style={{ background: GOLD, color: DARK }}>
+                SABER MAIS <ArrowRight className="w-4 h-4" />
+              </Link>
+              <Link to="/cotacao"
+                className="inline-flex items-center gap-2 px-7 py-3 font-black text-sm uppercase tracking-wider border-2 text-white hover:bg-white/10 transition-all"
+                style={{ borderColor: "rgba(255,255,255,0.4)" }}>
+                SOLICITAR COTAÇÃO
+              </Link>
             </div>
           </div>
         </div>
@@ -163,6 +163,7 @@ function HomePage() {
           </svg>
         </div>
       </section>
+
 
       {/* ═══ 2. STATS BAR ═══ */}
       <section className="bg-white py-8 border-b" style={{ borderColor: "#EDE9F8" }}>
