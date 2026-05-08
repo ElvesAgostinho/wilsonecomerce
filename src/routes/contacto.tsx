@@ -1,8 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { MapPin, Phone, Mail, Clock, MessageCircle, Send } from "lucide-react";
+import { MapPin, Phone, Mail, Clock, MessageCircle, Send, CheckCircle2, Loader2 } from "lucide-react";
 import { useState } from "react";
 import { whatsappLink } from "@/lib/format";
 import { toast } from "sonner";
+import { createQuotation } from "@/services/content";
 
 export const Route = createFileRoute("/contacto")({ component: Contacto });
 
@@ -12,15 +13,42 @@ const GOLD = "#F5C400";
 const DARK = "#0F0B1E";
 
 function Contacto() {
-  const [form, setForm] = useState({ nome: "", email: "", telefone: "", assunto: "", mensagem: "" });
+  const [form, setForm] = useState({ nome: "", email: "", telefone: "", assunto: "", mensagem: "", empresa: "" });
+  const [loading, setLoading] = useState(false);
+  const [sent, setSent] = useState(false);
   const f = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) =>
     setForm(p => ({ ...p, [k]: e.target.value }));
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const msg = `Olá 3ADM!\n\nNome: ${form.nome}\nEmail: ${form.email}\nTelefone: ${form.telefone}\nAssunto: ${form.assunto}\n\nMensagem: ${form.mensagem}`;
-    window.open(whatsappLink(msg), "_blank");
-    toast.success("A redirecionar para WhatsApp...");
+    if (!form.nome || !form.telefone || !form.assunto) {
+      toast.error("Preencha os campos obrigatórios.");
+      return;
+    }
+    setLoading(true);
+    try {
+      // 1. Guardar na BD (aparece no painel admin → Cotações)
+      await createQuotation({
+        full_name: form.nome,
+        email: form.email,
+        phone: form.telefone,
+        company: form.empresa || undefined,
+        subject: form.assunto,
+        description: form.mensagem,
+        service_type: form.assunto,
+      });
+
+      // 2. Também abrir WhatsApp como confirmação
+      const waMsg = `Olá 3ADM!%0A%0ANome: ${form.nome}%0ATelefone: ${form.telefone}%0AAssunto: ${form.assunto}%0AMensagem: ${form.mensagem}`;
+      window.open(`https://wa.me/244950612310?text=${waMsg}`, "_blank");
+
+      setSent(true);
+      toast.success("✅ Mensagem enviada! Recebemos a sua cotação.");
+    } catch (err: any) {
+      toast.error(`Erro ao enviar: ${err.message}`);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -68,52 +96,74 @@ function Contacto() {
               <div className="w-10 h-1 mb-4" style={{ background: GOLD }} />
               <h2 className="text-2xl font-black uppercase mb-5" style={{ color: DARK }}>ENVIE UMA MENSAGEM</h2>
               <form onSubmit={handleSubmit} className="space-y-4">
-                <div className="grid sm:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-xs font-black uppercase tracking-wide mb-1.5" style={{ color: DARK }}>Nome *</label>
-                    <input value={form.nome} onChange={f("nome")} required className="w-full border rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-purple-400"
-                      style={{ borderColor: "#E5E0F0" }} placeholder="O seu nome" />
+                {sent ? (
+                  <div className="flex flex-col items-center justify-center py-12 gap-4">
+                    <CheckCircle2 className="w-16 h-16" style={{ color: P }} />
+                    <div className="text-center">
+                      <h3 className="text-xl font-black mb-1" style={{ color: DARK }}>Mensagem enviada!</h3>
+                      <p className="text-gray-500 text-sm">Recebemos a sua mensagem e iremos responder em breve via WhatsApp.</p>
+                    </div>
+                    <button type="button" onClick={() => { setSent(false); setForm({ nome: "", email: "", telefone: "", assunto: "", mensagem: "", empresa: "" }); }}
+                      className="px-6 py-2.5 rounded-lg text-sm font-bold border hover:bg-gray-50">Nova mensagem</button>
                   </div>
-                  <div>
-                    <label className="block text-xs font-black uppercase tracking-wide mb-1.5" style={{ color: DARK }}>Telefone *</label>
-                    <input value={form.telefone} onChange={f("telefone")} required className="w-full border rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-purple-400"
-                      style={{ borderColor: "#E5E0F0" }} placeholder="+244 9XX XXX XXX" />
-                  </div>
-                </div>
-                <div>
-                  <label className="block text-xs font-black uppercase tracking-wide mb-1.5" style={{ color: DARK }}>Email</label>
-                  <input type="email" value={form.email} onChange={f("email")} className="w-full border rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-purple-400"
-                    style={{ borderColor: "#E5E0F0" }} placeholder="email@empresa.ao" />
-                </div>
-                <div>
-                  <label className="block text-xs font-black uppercase tracking-wide mb-1.5" style={{ color: DARK }}>Assunto *</label>
-                  <select value={form.assunto} onChange={f("assunto")} required className="w-full border rounded-lg px-3 py-2.5 text-sm focus:outline-none"
-                    style={{ borderColor: "#E5E0F0" }}>
-                    <option value="">Seleccione um assunto</option>
-                    <option>Pedido de cotação de produto</option>
-                    <option>Solicitação de serviço técnico</option>
-                    <option>Projecto de rede</option>
-                    <option>Suporte pós-venda</option>
-                    <option>Parceria comercial</option>
-                    <option>Outro</option>
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-xs font-black uppercase tracking-wide mb-1.5" style={{ color: DARK }}>Mensagem *</label>
-                  <textarea value={form.mensagem} onChange={f("mensagem")} required rows={4} className="w-full border rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-purple-400 resize-none"
-                    style={{ borderColor: "#E5E0F0" }} placeholder="Descreva a sua necessidade..." />
-                </div>
-                <div className="flex flex-col sm:flex-row gap-3">
-                  <button type="submit" className="flex-1 flex items-center justify-center gap-2 font-black text-sm py-3 rounded-lg text-white hover:opacity-90 transition-all"
-                    style={{ background: P }}>
-                    <Send className="w-4 h-4" /> ENVIAR MENSAGEM
-                  </button>
-                  <a href={whatsappLink("Olá 3ADM! Gostaria de saber mais sobre os vossos produtos e serviços.")} target="_blank" rel="noreferrer"
-                    className="flex items-center justify-center gap-2 font-black text-sm py-3 px-5 rounded-lg text-white hover:opacity-90"
-                    style={{ background: "#25D366" }}>
-                    <MessageCircle className="w-4 h-4" /> WHATSAPP
-                  </a>
-                </div>
+                ) : (
+                  <>
+                    <div className="grid sm:grid-cols-2 gap-4">
+                      <div>
+                        <label className="block text-xs font-black uppercase tracking-wide mb-1.5" style={{ color: DARK }}>Nome *</label>
+                        <input value={form.nome} onChange={f("nome")} required className="w-full border rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-purple-400"
+                          style={{ borderColor: "#E5E0F0" }} placeholder="O seu nome" />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-black uppercase tracking-wide mb-1.5" style={{ color: DARK }}>Telefone *</label>
+                        <input value={form.telefone} onChange={f("telefone")} required className="w-full border rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-purple-400"
+                          style={{ borderColor: "#E5E0F0" }} placeholder="+244 9XX XXX XXX" />
+                      </div>
+                    </div>
+                    <div className="grid sm:grid-cols-2 gap-4">
+                      <div>
+                        <label className="block text-xs font-black uppercase tracking-wide mb-1.5" style={{ color: DARK }}>Email</label>
+                        <input type="email" value={form.email} onChange={f("email")} className="w-full border rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-purple-400"
+                          style={{ borderColor: "#E5E0F0" }} placeholder="email@empresa.ao" />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-black uppercase tracking-wide mb-1.5" style={{ color: DARK }}>Empresa</label>
+                        <input value={form.empresa} onChange={f("empresa")} className="w-full border rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-purple-400"
+                          style={{ borderColor: "#E5E0F0" }} placeholder="Nome da empresa (opcional)" />
+                      </div>
+                    </div>
+                    <div>
+                      <label className="block text-xs font-black uppercase tracking-wide mb-1.5" style={{ color: DARK }}>Assunto *</label>
+                      <select value={form.assunto} onChange={f("assunto")} required className="w-full border rounded-lg px-3 py-2.5 text-sm focus:outline-none"
+                        style={{ borderColor: "#E5E0F0" }}>
+                        <option value="">Seleccione um assunto</option>
+                        <option>Pedido de cotação de produto</option>
+                        <option>Solicitação de serviço técnico</option>
+                        <option>Projecto de rede</option>
+                        <option>Suporte pós-venda</option>
+                        <option>Parceria comercial</option>
+                        <option>Outro</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-xs font-black uppercase tracking-wide mb-1.5" style={{ color: DARK }}>Mensagem *</label>
+                      <textarea value={form.mensagem} onChange={f("mensagem")} required rows={4} className="w-full border rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-purple-400 resize-none"
+                        style={{ borderColor: "#E5E0F0" }} placeholder="Descreva a sua necessidade..." />
+                    </div>
+                    <div className="flex flex-col sm:flex-row gap-3">
+                      <button type="submit" disabled={loading} className="flex-1 flex items-center justify-center gap-2 font-black text-sm py-3 rounded-lg text-white hover:opacity-90 transition-all disabled:opacity-60"
+                        style={{ background: P }}>
+                        {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
+                        {loading ? "A ENVIAR..." : "ENVIAR MENSAGEM"}
+                      </button>
+                      <a href={whatsappLink("Olá 3ADM! Gostaria de saber mais sobre os vossos produtos e serviços.")} target="_blank" rel="noreferrer"
+                        className="flex items-center justify-center gap-2 font-black text-sm py-3 px-5 rounded-lg text-white hover:opacity-90"
+                        style={{ background: "#25D366" }}>
+                        <MessageCircle className="w-4 h-4" /> WHATSAPP
+                      </a>
+                    </div>
+                  </>
+                )}
               </form>
             </div>
 

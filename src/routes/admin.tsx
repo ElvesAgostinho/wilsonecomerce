@@ -4,6 +4,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { getDashboardKPIs, getAllOrders, updateOrderStatus, getAllCustomers } from "@/services/admin";
 import { adminGetQuotations } from "@/services/content";
+import { supabase } from "@/lib/supabase";
 import { ProductManager } from "@/components/admin/ProductManager";
 import { BlogManager, HighlightsManager, CategoriesManager } from "@/components/admin/ContentManagers";
 import { BrandsManager } from "@/components/admin/BrandsManager";
@@ -16,7 +17,7 @@ import {
   LayoutDashboard, Package, ShoppingBag, Users, FileText, Newspaper,
   Star, Banknote, LogOut, AlertTriangle, Loader2, Check,
   X, Eye, ChevronRight, TrendingUp, BarChart3, Tag, UserCog,
-  Building2, Ticket,
+  Building2, Ticket, Mail, MessageCircle,
 } from "lucide-react";
 
 export const Route = createFileRoute("/admin")({ component: Admin });
@@ -75,17 +76,11 @@ function Admin() {
   const { data: kpis } = useQuery({ queryKey: ["admin", "kpis"], queryFn: getDashboardKPIs, enabled: isAdmin });
   const { data: orders = [] } = useQuery({ queryKey: ["admin","orders"], queryFn: () => getAllOrders({ limit: 50 }), enabled: isAdmin && tab === "orders" });
   const { data: customers = [] } = useQuery({ queryKey: ["admin","customers"], queryFn: () => getAllCustomers(50), enabled: isAdmin && tab === "customers" });
-  const { data: proofs = [] } = useQuery({ queryKey: ["admin","proofs"], queryFn: adminGetAllPaymentProofs, enabled: isAdmin && tab === "payments" });
   const { data: quotations = [] } = useQuery({ queryKey: ["admin","quotations"], queryFn: adminGetQuotations, enabled: isAdmin && tab === "quotations" });
 
   const updateStatus = useMutation({
     mutationFn: ({ id, status }: any) => updateOrderStatus(id, status, undefined, profile?.id),
     onSuccess: () => { qc.invalidateQueries({ queryKey: ["admin","orders"] }); toast.success("Status actualizado"); },
-  });
-
-  const reviewProof = useMutation({
-    mutationFn: ({ id, status }: any) => adminReviewPaymentProof(id, status, "", profile!.id),
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ["admin","proofs"] }); toast.success("Comprovativo revisto"); },
   });
 
   if (loading) return <div className="min-h-screen flex items-center justify-center"><Loader2 className="w-8 h-8 animate-spin" style={{ color: P }} /></div>;
@@ -210,48 +205,6 @@ function Admin() {
         {/* Categories */}
         {tab === "categories" && <CategoriesManager />}
 
-        {/* Payments / Proofs */}
-        {tab === "payments" && (
-          <div>
-            <h1 className="text-2xl font-black mb-6" style={{ color: DARK }}>Comprovativos de Pagamento</h1>
-            <div className="bg-white rounded-2xl shadow-sm border overflow-hidden">
-              {proofs.length === 0
-                ? <div className="p-12 text-center text-gray-400">Nenhum comprovativo enviado.</div>
-                : <div className="divide-y">
-                    {proofs.map((p: any) => (
-                      <div key={p.id} className="p-4 flex items-center gap-4">
-                        <div className="flex-1">
-                          <div className="font-bold text-sm" style={{ color: DARK }}>{p.orders?.order_number ?? "—"}</div>
-                          <div className="text-xs text-gray-500">{p.user_profiles?.full_name ?? "Convidado"} · {formatKz(p.orders?.total)}</div>
-                          <div className="text-xs text-gray-400 mt-0.5">{new Date(p.created_at).toLocaleString("pt-PT")}</div>
-                        </div>
-                        <a href={p.file_url} target="_blank" rel="noreferrer"
-                          className="px-3 py-1.5 rounded-lg text-xs font-bold border hover:bg-gray-50">
-                          Ver Ficheiro
-                        </a>
-                        <span className={`px-2 py-1 rounded-full text-xs font-bold ${p.status === "approved" ? "bg-green-100 text-green-700" : p.status === "rejected" ? "bg-red-100 text-red-700" : "bg-yellow-100 text-yellow-700"}`}>
-                          {p.status === "approved" ? "Aprovado" : p.status === "rejected" ? "Rejeitado" : "Pendente"}
-                        </span>
-                        {p.status === "pending" && (
-                          <div className="flex gap-2">
-                            <button onClick={() => reviewProof.mutate({ id: p.id, status: "approved" })}
-                              className="w-8 h-8 rounded-lg bg-green-100 text-green-700 flex items-center justify-center hover:bg-green-200">
-                              <Check className="w-4 h-4" />
-                            </button>
-                            <button onClick={() => reviewProof.mutate({ id: p.id, status: "rejected" })}
-                              className="w-8 h-8 rounded-lg bg-red-100 text-red-700 flex items-center justify-center hover:bg-red-200">
-                              <X className="w-4 h-4" />
-                            </button>
-                          </div>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-              }
-            </div>
-          </div>
-        )}
-
         {/* Blog */}
         {tab === "blog" && <BlogManager />}
 
@@ -262,43 +215,85 @@ function Admin() {
         {/* Quotations */}
         {tab === "quotations" && (
           <div>
-            <h1 className="text-2xl font-black mb-6" style={{ color: DARK }}>Pedidos de Cotação</h1>
+            <div className="flex items-center justify-between mb-6 flex-wrap gap-3">
+              <div>
+                <h1 className="text-2xl font-black" style={{ color: DARK }}>Pedidos de Cotação</h1>
+                {quotations.filter((q: any) => q.status === "novo").length > 0 && (
+                  <span className="inline-flex items-center gap-1 mt-1 px-3 py-1 rounded-full text-xs font-black bg-blue-100 text-blue-700">
+                    ⚡ {quotations.filter((q: any) => q.status === "novo").length} nova{quotations.filter((q: any) => q.status === "novo").length > 1 ? "s" : ""}
+                  </span>
+                )}
+              </div>
+            </div>
             <div className="bg-white rounded-2xl shadow-sm border overflow-hidden">
-              {quotations.length === 0
-                ? <div className="p-12 text-center text-gray-400">Nenhuma cotação recebida.</div>
-                : <div className="divide-y">
-                    {quotations.map((q: any) => (
-                      <div key={q.id} className="p-5">
-                        <div className="flex items-start justify-between gap-4">
-                          <div>
-                            <div className="font-bold text-sm" style={{ color: DARK }}>{q.subject}</div>
-                            <div className="text-xs text-gray-500 mt-1">{q.full_name} · {q.email} · {q.phone}</div>
-                            {q.company && <div className="text-xs text-gray-400">{q.company}</div>}
-                            {q.service_type && <div className="text-xs mt-1 font-semibold" style={{ color: P }}>{q.service_type}</div>}
+              {quotations.length === 0 ? (
+                <div className="p-16 text-center">
+                  <div className="w-16 h-16 rounded-2xl mx-auto mb-4 flex items-center justify-center" style={{ background: "#F0EDF8" }}>
+                    <FileText className="w-8 h-8" style={{ color: P }} />
+                  </div>
+                  <h3 className="font-black text-base mb-1" style={{ color: DARK }}>Nenhuma cotação recebida</h3>
+                  <p className="text-sm text-gray-400">As cotações submetidas pelo formulário de Contacto aparecerão aqui.</p>
+                </div>
+              ) : (
+                <div className="divide-y">
+                  {quotations.map((q: any) => (
+                    <div key={q.id} className={`p-5 transition-colors ${q.status === "novo" ? "bg-blue-50/30" : ""}`}>
+                      <div className="flex items-start justify-between gap-4 flex-wrap">
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <div className="font-black text-sm" style={{ color: DARK }}>{q.subject}</div>
+                            <span className={`px-2 py-0.5 rounded-full text-[10px] font-black shrink-0
+                              ${q.status === "novo" ? "bg-blue-100 text-blue-700" : q.status === "respondido" ? "bg-green-100 text-green-700" : "bg-gray-100 text-gray-500"}`}>
+                              {q.status === "novo" ? "🔵 Novo" : q.status === "respondido" ? "✅ Respondido" : q.status}
+                            </span>
                           </div>
-                          <span className={`px-2 py-1 rounded-full text-xs font-bold shrink-0 ${q.status === "novo" ? "bg-blue-100 text-blue-700" : q.status === "respondido" ? "bg-green-100 text-green-700" : "bg-gray-100 text-gray-500"}`}>
-                            {q.status}
-                          </span>
-                        </div>
-                        <p className="text-xs text-gray-500 mt-3 line-clamp-2">{q.description}</p>
-                        <div className="mt-3 flex items-center gap-2">
-                          <a href={`mailto:${q.email}?subject=Re: ${encodeURIComponent(q.subject)}`}
-                            className="px-3 py-1.5 rounded-lg text-xs font-bold border hover:bg-gray-50">
-                            Responder por Email
-                          </a>
-                          <a href={`https://wa.me/${q.phone.replace(/\D/g,"")}?text=${encodeURIComponent("Olá " + q.full_name + ", recebemos a sua cotação para: " + q.subject)}`}
-                            target="_blank" rel="noreferrer"
-                            className="px-3 py-1.5 rounded-lg text-xs font-bold bg-green-500 text-white hover:bg-green-600">
-                            WhatsApp
-                          </a>
+                          <div className="text-xs text-gray-500 mt-1 flex flex-wrap gap-x-2">
+                            <span className="font-semibold">{q.full_name}</span>
+                            {q.company && <span>· {q.company}</span>}
+                            {q.email && <span>· {q.email}</span>}
+                            <span>· {q.phone}</span>
+                          </div>
+                          <p className="text-xs text-gray-500 mt-2 leading-relaxed">{q.description}</p>
+                          <div className="text-[10px] text-gray-400 mt-1">
+                            {new Date(q.created_at).toLocaleString("pt-PT")}
+                          </div>
                         </div>
                       </div>
-                    ))}
-                  </div>
-              }
+                      <div className="mt-3 flex flex-wrap items-center gap-2">
+                        {/* WhatsApp */}
+                        <a href={`https://wa.me/${(q.phone ?? "").replace(/\D/g, "")}?text=${encodeURIComponent(`Olá ${q.full_name}! Recebemos o seu pedido de cotação para "${q.subject}". Podemos conversar agora?`)}`}
+                          target="_blank" rel="noreferrer"
+                          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-black text-white"
+                          style={{ background: "#25D366" }}>
+                          <MessageCircle className="w-3.5 h-3.5" /> WhatsApp
+                        </a>
+                        {/* Email */}
+                        {q.email && (
+                          <a href={`mailto:${q.email}?subject=Re: ${encodeURIComponent(q.subject)}&body=${encodeURIComponent(`Olá ${q.full_name},\n\nObrigado pelo seu pedido. `)}`}
+                            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold border hover:bg-gray-50">
+                            <Mail className="w-3.5 h-3.5" /> Email
+                          </a>
+                        )}
+                        {/* Marcar como respondido */}
+                        {q.status !== "respondido" && (
+                          <button
+                            onClick={async () => {
+                              const { error } = await supabase.from("quotations").update({ status: "respondido" }).eq("id", q.id);
+                              if (!error) { qc.invalidateQueries({ queryKey: ["admin","quotations"] }); toast.success("Marcado como respondido"); }
+                            }}
+                            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-green-50 text-green-700 border border-green-200 hover:bg-green-100">
+                            <Check className="w-3.5 h-3.5" /> Marcar respondido
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
         )}
+
 
         {/* Utilizadores */}
         {tab === "customers" && <UsersManager />}
