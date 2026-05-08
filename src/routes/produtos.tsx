@@ -7,49 +7,37 @@ import { SlidersHorizontal } from "lucide-react";
 
 export const Route = createFileRoute("/produtos")({ component: Listing });
 
-function Listing() {
-  const [selBrands, setSelBrands] = useState<string[]>([]);
-  const [selCats, setSelCats] = useState<string[]>([]);
-  const [maxPrice, setMaxPrice] = useState(5000000);
-  const [minRating, setMinRating] = useState(0);
-  const [inStock, setInStock] = useState(false);
-  const [sort, setSort] = useState("relevance");
-  const [showFilters, setShowFilters] = useState(false);
-  const [visibleCount, setVisibleCount] = useState(12);
+/* ─── FilterSidebar fora do componente pai — evita remontagem a cada render ─── */
+interface FilterProps {
+  categories: Array<{ slug: string; name: string }>;
+  brands: Array<{ slug: string; name: string }>;
+  selCats: string[];
+  selBrands: string[];
+  maxPrice: number;
+  minRating: number;
+  inStock: boolean;
+  onToggleCat: (slug: string) => void;
+  onToggleBrand: (name: string) => void;
+  onMaxPrice: (v: number) => void;
+  onMinRating: (v: number) => void;
+  onInStock: (v: boolean) => void;
+  onClear: () => void;
+}
 
-  const { data: allProducts = [], isLoading } = useProducts({ limit: 200 });
-  const { data: categories = [] } = useCategories();
-  const { data: brands = [] } = useBrands();
-
-  const filtered = useMemo(() => {
-    let r = allProducts.filter((p) => {
-      const brandName = (p as any).brands?.name ?? "";
-      const catSlug = (p as any).categories?.slug ?? "";
-      return (
-        (selBrands.length === 0 || selBrands.includes(brandName)) &&
-        (selCats.length === 0 || selCats.includes(catSlug)) &&
-        p.price <= maxPrice &&
-        p.rating >= minRating &&
-        (!inStock || p.stock > 0)
-      );
-    });
-    if (sort === "price-asc") r = [...r].sort((a, b) => a.price - b.price);
-    if (sort === "price-desc") r = [...r].sort((a, b) => b.price - a.price);
-    if (sort === "rating") r = [...r].sort((a, b) => b.rating - a.rating);
-    return r;
-  }, [allProducts, selBrands, selCats, maxPrice, minRating, inStock, sort]);
-
-  const toggle = (arr: string[], setArr: (v: string[]) => void, v: string) =>
-    setArr(arr.includes(v) ? arr.filter((x) => x !== v) : [...arr, v]);
-
-  const FilterSidebar = () => (
+function FilterSidebar({
+  categories, brands, selCats, selBrands,
+  maxPrice, minRating, inStock,
+  onToggleCat, onToggleBrand, onMaxPrice, onMinRating, onInStock, onClear,
+}: FilterProps) {
+  const hasFilters = selBrands.length > 0 || selCats.length > 0 || minRating > 0 || inStock;
+  return (
     <aside className="space-y-4">
       <div className="bg-card border rounded-xl p-4">
         <h3 className="font-bold mb-3">Categoria</h3>
         <div className="space-y-1.5 text-sm max-h-60 overflow-auto">
           {categories.map((c) => (
             <label key={c.slug} className="flex items-center gap-2 cursor-pointer hover:text-primary">
-              <input type="checkbox" checked={selCats.includes(c.slug)} onChange={() => toggle(selCats, setSelCats, c.slug)} className="accent-primary" />
+              <input type="checkbox" checked={selCats.includes(c.slug)} onChange={() => onToggleCat(c.slug)} className="accent-primary" />
               {c.name}
             </label>
           ))}
@@ -60,7 +48,7 @@ function Listing() {
         <div className="space-y-1.5 text-sm max-h-60 overflow-auto">
           {brands.map((b) => (
             <label key={b.slug} className="flex items-center gap-2 cursor-pointer hover:text-primary">
-              <input type="checkbox" checked={selBrands.includes(b.name)} onChange={() => toggle(selBrands, setSelBrands, b.name)} className="accent-primary" />
+              <input type="checkbox" checked={selBrands.includes(b.name)} onChange={() => onToggleBrand(b.name)} className="accent-primary" />
               {b.name}
             </label>
           ))}
@@ -68,32 +56,76 @@ function Listing() {
       </div>
       <div className="bg-card border rounded-xl p-4">
         <h3 className="font-bold mb-3">Preço máximo</h3>
-        <input type="range" min={50000} max={5000000} step={50000} value={maxPrice} onChange={(e) => setMaxPrice(+e.target.value)} className="w-full accent-primary" />
+        <input type="range" min={50000} max={5000000} step={50000} value={maxPrice} onChange={(e) => onMaxPrice(+e.target.value)} className="w-full accent-primary" />
         <div className="text-sm font-semibold text-primary mt-1">Até {formatKz(maxPrice)}</div>
       </div>
       <div className="bg-card border rounded-xl p-4">
         <h3 className="font-bold mb-3">Avaliação mínima</h3>
         {[4, 3, 0].map((r) => (
           <label key={r} className="flex items-center gap-2 cursor-pointer text-sm">
-            <input type="radio" checked={minRating === r} onChange={() => setMinRating(r)} className="accent-primary" />
+            <input type="radio" checked={minRating === r} onChange={() => onMinRating(r)} className="accent-primary" />
             {r === 0 ? "Todas" : `${r}★ ou mais`}
           </label>
         ))}
       </div>
       <div className="bg-card border rounded-xl p-4">
         <label className="flex items-center gap-2 cursor-pointer text-sm font-medium">
-          <input type="checkbox" checked={inStock} onChange={(e) => setInStock(e.target.checked)} className="accent-primary" />
+          <input type="checkbox" checked={inStock} onChange={(e) => onInStock(e.target.checked)} className="accent-primary" />
           Apenas em stock
         </label>
       </div>
-      {(selBrands.length > 0 || selCats.length > 0 || minRating > 0 || inStock) && (
-        <button onClick={() => { setSelBrands([]); setSelCats([]); setMinRating(0); setInStock(false); setMaxPrice(5000000); }}
-          className="w-full py-2 text-sm text-destructive border border-destructive rounded-lg hover:bg-destructive/10">
+      {hasFilters && (
+        <button onClick={onClear} className="w-full py-2 text-sm text-destructive border border-destructive rounded-lg hover:bg-destructive/10">
           Limpar filtros
         </button>
       )}
     </aside>
   );
+}
+
+/* ─── Listing ────────────────────────────────────────────────── */
+function Listing() {
+  const [selBrands, setSelBrands] = useState<string[]>([]);
+  const [selCats, setSelCats]     = useState<string[]>([]);
+  const [maxPrice, setMaxPrice]   = useState(5000000);
+  const [minRating, setMinRating] = useState(0);
+  const [inStock, setInStock]     = useState(false);
+  const [sort, setSort]           = useState("relevance");
+  const [showFilters, setShowFilters] = useState(false);
+  const [visibleCount, setVisibleCount] = useState(12);
+
+  const { data: allProducts = [], isLoading } = useProducts({ limit: 200 });
+  const { data: categories = [] } = useCategories();
+  const { data: brands = [] }     = useBrands();
+
+  const filtered = useMemo(() => {
+    let r = allProducts.filter((p) => {
+      const brandName = (p as any).brands?.name ?? "";
+      const catSlug   = (p as any).categories?.slug ?? "";
+      return (
+        (selBrands.length === 0 || selBrands.includes(brandName)) &&
+        (selCats.length === 0   || selCats.includes(catSlug)) &&
+        p.price <= maxPrice &&
+        p.rating >= minRating &&
+        (!inStock || p.stock > 0)
+      );
+    });
+    if (sort === "price-asc")  r = [...r].sort((a, b) => a.price - b.price);
+    if (sort === "price-desc") r = [...r].sort((a, b) => b.price - a.price);
+    if (sort === "rating")     r = [...r].sort((a, b) => b.rating - a.rating);
+    return r;
+  }, [allProducts, selBrands, selCats, maxPrice, minRating, inStock, sort]);
+
+  const toggleCat   = (slug: string) => setSelCats(p => p.includes(slug) ? p.filter(x => x !== slug) : [...p, slug]);
+  const toggleBrand = (name: string) => setSelBrands(p => p.includes(name) ? p.filter(x => x !== name) : [...p, name]);
+  const clearAll    = () => { setSelBrands([]); setSelCats([]); setMinRating(0); setInStock(false); setMaxPrice(5000000); };
+
+  const filterProps: FilterProps = {
+    categories, brands, selCats, selBrands, maxPrice, minRating, inStock,
+    onToggleCat: toggleCat, onToggleBrand: toggleBrand,
+    onMaxPrice: setMaxPrice, onMinRating: setMinRating,
+    onInStock: setInStock, onClear: clearAll,
+  };
 
   return (
     <div className="container mx-auto px-4 py-6">
@@ -104,13 +136,13 @@ function Listing() {
       <div className="grid lg:grid-cols-[260px_1fr] gap-6">
         {/* Desktop filters */}
         <div className="hidden lg:block lg:sticky lg:top-32 self-start">
-          <FilterSidebar />
+          <FilterSidebar {...filterProps} />
         </div>
 
         <div>
           <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
             <div className="flex items-center gap-2">
-              <button onClick={() => setShowFilters(!showFilters)} className="lg:hidden flex items-center gap-2 border rounded-lg px-3 py-2 text-sm">
+              <button onClick={() => setShowFilters(s => !s)} className="lg:hidden flex items-center gap-2 border rounded-lg px-3 py-2 text-sm">
                 <SlidersHorizontal className="w-4 h-4" /> Filtros
               </button>
               <div className="text-sm text-muted-foreground">
@@ -128,7 +160,7 @@ function Listing() {
           {/* Mobile filters */}
           {showFilters && (
             <div className="lg:hidden mb-4">
-              <FilterSidebar />
+              <FilterSidebar {...filterProps} />
             </div>
           )}
 
@@ -138,10 +170,14 @@ function Listing() {
               : filtered.slice(0, visibleCount).map((p) => <ProductCard key={p.id} product={p} />)
             }
           </div>
+
           {!isLoading && filtered.length === 0 && (
-            <div className="text-center py-20 text-muted-foreground">Nenhum produto encontrado com os filtros seleccionados.</div>
+            <div className="text-center py-20 text-muted-foreground">
+              Nenhum produto encontrado com os filtros seleccionados.
+            </div>
           )}
-          {/* ── Carregar mais ── */}
+
+          {/* Carregar mais */}
           {!isLoading && visibleCount < filtered.length && (
             <div className="flex justify-center mt-8">
               <button
@@ -158,7 +194,9 @@ function Listing() {
             </div>
           )}
           {!isLoading && visibleCount >= filtered.length && filtered.length > 12 && (
-            <div className="text-center mt-6 text-sm text-gray-400 font-medium">✓ Todos os {filtered.length} produtos carregados</div>
+            <div className="text-center mt-6 text-sm text-gray-400 font-medium">
+              ✓ Todos os {filtered.length} produtos carregados
+            </div>
           )}
         </div>
       </div>

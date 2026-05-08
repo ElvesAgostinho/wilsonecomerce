@@ -15,9 +15,20 @@ import {
 // ─── PRODUCTS LIST ────────────────────────────────────────────
 export function useProducts(opts?: Parameters<typeof getProducts>[0]) {
   return useQuery({
-    queryKey: ["products", opts],
+    queryKey: [
+      "products",
+      opts?.limit ?? null,
+      opts?.category ?? null,
+      opts?.brand ?? null,
+      opts?.search ?? null,
+      opts?.flash ?? null,
+      opts?.featured ?? null,
+      opts?.minPrice ?? null,
+      opts?.maxPrice ?? null,
+      opts?.offset ?? null,
+    ],
     queryFn: () => getProducts(opts),
-    staleTime: 1000 * 60 * 5, // 5 min cache
+    staleTime: 1000 * 60 * 5,
   });
 }
 
@@ -90,7 +101,7 @@ export function useBlogPosts(limit = 3) {
 export function useNewProducts(limit = 12) {
   return useQuery({
     queryKey: ["products", "new", limit],
-    queryFn: () => getProducts({ limit, orderBy: "created_at", orderDir: "desc" }),
+    queryFn: () => getProducts({ limit, featured: true }),
     staleTime: 1000 * 60 * 5,
   });
 }
