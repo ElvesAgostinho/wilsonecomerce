@@ -2,14 +2,16 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { getDashboardKPIs, getAllOrders, updateOrderStatus, adminCreateProduct, adminUpdateProduct, getAllCustomers } from "@/services/admin";
-import { adminGetBlogPosts, adminUpsertBlogPost, adminDeleteBlogPost, adminGetHighlights, adminUpsertHighlight, adminDeleteHighlight, adminGetAllPaymentProofs, adminReviewPaymentProof, adminGetQuotations } from "@/services/content";
+import { getDashboardKPIs, getAllOrders, updateOrderStatus, getAllCustomers } from "@/services/admin";
+import { adminGetQuotations, adminGetAllPaymentProofs, adminReviewPaymentProof } from "@/services/content";
+import { ProductManager } from "@/components/admin/ProductManager";
+import { BlogManager, HighlightsManager, CategoriesManager } from "@/components/admin/ContentManagers";
 import { formatKz } from "@/lib/format";
 import { toast } from "sonner";
 import {
   LayoutDashboard, Package, ShoppingBag, Users, FileText, Newspaper,
-  Star, Banknote, Settings, LogOut, AlertTriangle, Loader2, Check,
-  X, Edit2, Trash2, Plus, Eye, ChevronRight, TrendingUp, BarChart3
+  Star, Banknote, LogOut, AlertTriangle, Loader2, Check,
+  X, Eye, ChevronRight, TrendingUp, BarChart3, Tag
 } from "lucide-react";
 
 export const Route = createFileRoute("/admin")({ component: Admin });
@@ -20,6 +22,7 @@ const MENU = [
   { id: "dashboard", label: "Dashboard", Icon: LayoutDashboard },
   { id: "orders", label: "Pedidos", Icon: Package },
   { id: "products", label: "Produtos", Icon: ShoppingBag },
+  { id: "categories", label: "Categorias", Icon: Tag },
   { id: "payments", label: "Pagamentos", Icon: Banknote },
   { id: "blog", label: "Blog", Icon: Newspaper },
   { id: "highlights", label: "Acontecimentos", Icon: Star },
@@ -65,29 +68,12 @@ function Admin() {
   const { data: kpis } = useQuery({ queryKey: ["admin", "kpis"], queryFn: getDashboardKPIs, enabled: isAdmin });
   const { data: orders = [] } = useQuery({ queryKey: ["admin","orders"], queryFn: () => getAllOrders({ limit: 50 }), enabled: isAdmin && tab === "orders" });
   const { data: customers = [] } = useQuery({ queryKey: ["admin","customers"], queryFn: () => getAllCustomers(50), enabled: isAdmin && tab === "customers" });
-  const { data: blogPosts = [] } = useQuery({ queryKey: ["admin","blog"], queryFn: adminGetBlogPosts, enabled: isAdmin && tab === "blog" });
-  const { data: highlights = [] } = useQuery({ queryKey: ["admin","highlights"], queryFn: adminGetHighlights, enabled: isAdmin && tab === "highlights" });
   const { data: proofs = [] } = useQuery({ queryKey: ["admin","proofs"], queryFn: adminGetAllPaymentProofs, enabled: isAdmin && tab === "payments" });
   const { data: quotations = [] } = useQuery({ queryKey: ["admin","quotations"], queryFn: adminGetQuotations, enabled: isAdmin && tab === "quotations" });
 
   const updateStatus = useMutation({
     mutationFn: ({ id, status }: any) => updateOrderStatus(id, status, undefined, profile?.id),
     onSuccess: () => { qc.invalidateQueries({ queryKey: ["admin","orders"] }); toast.success("Status actualizado"); },
-  });
-
-  const toggleBlog = useMutation({
-    mutationFn: (post: any) => adminUpsertBlogPost({ id: post.id, is_published: !post.is_published }),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["admin","blog"] }),
-  });
-
-  const delBlog = useMutation({
-    mutationFn: (id: string) => adminDeleteBlogPost(id),
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ["admin","blog"] }); toast.success("Artigo eliminado"); },
-  });
-
-  const toggleHighlight = useMutation({
-    mutationFn: (h: any) => adminUpsertHighlight({ id: h.id, is_published: !h.is_published }),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["admin","highlights"] }),
   });
 
   const reviewProof = useMutation({
@@ -212,22 +198,10 @@ function Admin() {
         )}
 
         {/* Products */}
-        {tab === "products" && (
-          <div>
-            <div className="flex items-center justify-between mb-6">
-              <h1 className="text-2xl font-black" style={{ color: DARK }}>Gestão de Produtos</h1>
-              <a href="https://supabase.com/dashboard/project/gfbykutcliwazsjlqtlq/editor" target="_blank" rel="noreferrer"
-                className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-white text-sm font-bold" style={{ background: `linear-gradient(135deg,${NAVY},${P})` }}>
-                <Plus className="w-4 h-4" /> Gerir no Supabase
-              </a>
-            </div>
-            <div className="bg-white rounded-2xl p-8 shadow-sm border text-center text-gray-500">
-              <Package className="w-12 h-12 mx-auto mb-3 opacity-20" />
-              <p className="font-semibold">Gestão de produtos via Supabase Dashboard</p>
-              <p className="text-sm mt-1">Clique no botão acima para adicionar, editar ou remover produtos.</p>
-            </div>
-          </div>
-        )}
+        {tab === "products" && <ProductManager />}
+
+        {/* Categories */}
+        {tab === "categories" && <CategoriesManager />}
 
         {/* Payments / Proofs */}
         {tab === "payments" && (
@@ -272,70 +246,11 @@ function Admin() {
         )}
 
         {/* Blog */}
-        {tab === "blog" && (
-          <div>
-            <div className="flex items-center justify-between mb-6">
-              <h1 className="text-2xl font-black" style={{ color: DARK }}>Gestão do Blog</h1>
-            </div>
-            <div className="bg-white rounded-2xl shadow-sm border overflow-hidden">
-              {blogPosts.length === 0
-                ? <div className="p-12 text-center text-gray-400">Nenhum artigo encontrado.</div>
-                : <div className="divide-y">
-                    {blogPosts.map((p: any) => (
-                      <div key={p.id} className="p-4 flex items-center gap-4">
-                        {p.image_url && <img src={p.image_url} alt="" className="w-16 h-16 object-cover rounded-lg shrink-0" />}
-                        <div className="flex-1 min-w-0">
-                          <div className="font-bold text-sm line-clamp-1" style={{ color: DARK }}>{p.title}</div>
-                          <div className="text-xs text-gray-400 mt-0.5">{p.category} · {new Date(p.created_at).toLocaleDateString("pt-PT")}</div>
-                        </div>
-                        <span className={`px-2 py-1 rounded-full text-xs font-bold ${p.is_published ? "bg-green-100 text-green-700" : "bg-gray-100 text-gray-500"}`}>
-                          {p.is_published ? "Publicado" : "Rascunho"}
-                        </span>
-                        <button onClick={() => toggleBlog.mutate(p)}
-                          className="px-3 py-1.5 rounded-lg border text-xs font-bold hover:bg-gray-50">
-                          {p.is_published ? "Despublicar" : "Publicar"}
-                        </button>
-                        <button onClick={() => { if (confirm("Eliminar artigo?")) delBlog.mutate(p.id); }}
-                          className="w-8 h-8 rounded-lg bg-red-50 text-red-500 flex items-center justify-center hover:bg-red-100">
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
-                    ))}
-                  </div>
-              }
-            </div>
-          </div>
-        )}
+        {tab === "blog" && <BlogManager />}
 
         {/* Highlights */}
-        {tab === "highlights" && (
-          <div>
-            <h1 className="text-2xl font-black mb-6" style={{ color: DARK }}>Acontecimentos & Destaques</h1>
-            <div className="bg-white rounded-2xl shadow-sm border overflow-hidden">
-              {highlights.length === 0
-                ? <div className="p-12 text-center text-gray-400">Nenhum acontecimento.</div>
-                : <div className="divide-y">
-                    {highlights.map((h: any) => (
-                      <div key={h.id} className="p-4 flex items-center gap-4">
-                        {h.image_url && <img src={h.image_url} alt="" className="w-16 h-16 object-cover rounded-lg shrink-0" />}
-                        <div className="flex-1 min-w-0">
-                          <div className="font-bold text-sm line-clamp-1" style={{ color: DARK }}>{h.title}</div>
-                          <div className="text-xs text-gray-400 mt-0.5">{h.category}</div>
-                        </div>
-                        <span className={`px-2 py-1 rounded-full text-xs font-bold ${h.is_published ? "bg-green-100 text-green-700" : "bg-gray-100 text-gray-500"}`}>
-                          {h.is_published ? "Publicado" : "Oculto"}
-                        </span>
-                        <button onClick={() => toggleHighlight.mutate(h)}
-                          className="px-3 py-1.5 rounded-lg border text-xs font-bold hover:bg-gray-50">
-                          {h.is_published ? "Ocultar" : "Publicar"}
-                        </button>
-                      </div>
-                    ))}
-                  </div>
-              }
-            </div>
-          </div>
-        )}
+        {tab === "highlights" && <HighlightsManager />}
+
 
         {/* Quotations */}
         {tab === "quotations" && (

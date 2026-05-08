@@ -15,8 +15,9 @@ function Listing() {
   const [inStock, setInStock] = useState(false);
   const [sort, setSort] = useState("relevance");
   const [showFilters, setShowFilters] = useState(false);
+  const [visibleCount, setVisibleCount] = useState(12);
 
-  const { data: allProducts = [], isLoading } = useProducts({ limit: 100 });
+  const { data: allProducts = [], isLoading } = useProducts({ limit: 200 });
   const { data: categories = [] } = useCategories();
   const { data: brands = [] } = useBrands();
 
@@ -134,11 +135,30 @@ function Listing() {
           <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
             {isLoading
               ? [1,2,3,4,5,6].map(i => <div key={i} className="bg-card border rounded-xl h-64 animate-pulse" />)
-              : filtered.map((p) => <ProductCard key={p.id} product={p} />)
+              : filtered.slice(0, visibleCount).map((p) => <ProductCard key={p.id} product={p} />)
             }
           </div>
           {!isLoading && filtered.length === 0 && (
             <div className="text-center py-20 text-muted-foreground">Nenhum produto encontrado com os filtros seleccionados.</div>
+          )}
+          {/* ── Carregar mais ── */}
+          {!isLoading && visibleCount < filtered.length && (
+            <div className="flex justify-center mt-8">
+              <button
+                onClick={() => setVisibleCount(v => v + 12)}
+                className="flex items-center gap-3 px-8 py-4 rounded-2xl font-black text-white text-sm transition-all hover:opacity-90 active:scale-[0.98] shadow-lg"
+                style={{ background: "linear-gradient(135deg, #4338CA, #6B21A8)" }}
+              >
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <circle cx="12" cy="12" r="10" strokeWidth="2" />
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v8M8 12h8" />
+                </svg>
+                Carregar mais novidades ({visibleCount}/{filtered.length})
+              </button>
+            </div>
+          )}
+          {!isLoading && visibleCount >= filtered.length && filtered.length > 12 && (
+            <div className="text-center mt-6 text-sm text-gray-400 font-medium">✓ Todos os {filtered.length} produtos carregados</div>
           )}
         </div>
       </div>
