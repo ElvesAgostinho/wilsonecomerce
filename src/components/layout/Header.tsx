@@ -64,7 +64,7 @@ export function Header() {
       {/* ── MAIN BAR — SISTEC style, ~80px ── */}
       <div className="bg-white" style={{ boxShadow: "0 2px 12px rgba(26,31,110,0.10)", borderBottom: "2px solid #EDE9F8" }}>
         <div className="container mx-auto px-6">
-          <div className="flex items-center h-[80px] gap-6">
+          <div className="flex items-center h-[88px] gap-6">
 
             {/* Logo */}
             <Logo3ADM size="md" />
