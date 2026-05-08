@@ -8,6 +8,7 @@ import { createOrder } from "@/services/orders";
 import { toast } from "sonner";
 import { MessageCircle } from "lucide-react";
 import { whatsappLink } from "@/lib/format";
+import { PaymentProofUploader } from "@/components/PaymentProofUploader";
 
 export const Route = createFileRoute("/checkout")({ component: Checkout });
 
@@ -24,6 +25,7 @@ function Checkout() {
   const [step, setStep] = useState(0);
   const [loading, setLoading] = useState(false);
   const [confirmedOrder, setConfirmedOrder] = useState<string | null>(null);
+  const [confirmedOrderId, setConfirmedOrderId] = useState<string | null>(null);
   const [payment, setPayment] = useState("multicaixa");
 
   // Form state
@@ -41,7 +43,7 @@ function Checkout() {
     if (items.length === 0) { toast.error("O carrinho está vazio"); return; }
     setLoading(true);
     try {
-      const { order_number } = await createOrder({
+      const { order_number, id: orderId } = await createOrder({
         user_id: user?.id,
         guest_email: !user ? form.email : undefined,
         guest_phone: !user ? form.phone : undefined,
@@ -70,6 +72,7 @@ function Checkout() {
         notes: form.notes,
       });
       setConfirmedOrder(order_number);
+      setConfirmedOrderId((orderId as any) ?? null);
       cartActions.clear();
       setStep(3);
     } catch (err: any) {
@@ -171,23 +174,47 @@ function Checkout() {
           )}
 
           {step === 3 && confirmedOrder && (
-            <div className="text-center py-8">
-              <div className="w-16 h-16 mx-auto bg-success text-success-foreground rounded-full flex items-center justify-center mb-4">
-                <Check className="w-8 h-8" />
+            <div className="space-y-6 py-6">
+              {/* Success header */}
+              <div className="text-center">
+                <div className="w-16 h-16 mx-auto bg-success text-success-foreground rounded-full flex items-center justify-center mb-4">
+                  <Check className="w-8 h-8" />
+                </div>
+                <h2 className="text-2xl font-extrabold mb-2">Pedido confirmado!</h2>
+                <p className="text-muted-foreground mb-1">Número do pedido</p>
+                <div className="text-2xl font-bold text-primary mb-3">{confirmedOrder}</div>
+                <p className="text-sm text-muted-foreground max-w-md mx-auto">
+                  A nossa equipa processará o seu pedido após confirmação do pagamento.
+                </p>
               </div>
-              <h2 className="text-2xl font-extrabold mb-2">Pedido confirmado!</h2>
-              <p className="text-muted-foreground mb-1">Número do pedido</p>
-              <div className="text-2xl font-bold text-primary mb-4">{confirmedOrder}</div>
-              <p className="text-sm text-muted-foreground max-w-md mx-auto mb-6">
-                Receberá uma confirmação por WhatsApp e email. A nossa equipa entrará em contacto em até 1 hora com as instruções de pagamento.
-              </p>
-              <div className="flex flex-wrap justify-center gap-3">
-                <Link to="/conta" className="bg-primary text-primary-foreground px-5 py-3 rounded-lg font-semibold">Acompanhar pedido</Link>
-                <a href={whatsappLink(`Olá, fiz um pedido: ${confirmedOrder}. Como posso pagar?`)} target="_blank" rel="noreferrer"
-                  className="bg-whatsapp text-white px-5 py-3 rounded-lg font-semibold flex items-center gap-2">
-                  <MessageCircle className="w-4 h-4" /> Contactar via WhatsApp
+
+              {/* Instruções de pagamento */}
+              <div className="bg-blue-50 border border-blue-200 rounded-2xl p-4 text-sm">
+                <div className="font-black text-blue-800 mb-2">📋 Instruções de pagamento</div>
+                <div className="space-y-1 text-blue-700 text-xs">
+                  <p>✦ <strong>Multicaixa Express:</strong> 922 XXX XXX · Referência: {confirmedOrder}</p>
+                  <p>✦ <strong>Transferência BFA/BAI:</strong> Solicite o IBAN por WhatsApp</p>
+                  <p>✦ Após pagamento, envie o comprovativo abaixo ↓</p>
+                </div>
+              </div>
+
+              {/* Upload comprovativo */}
+              {confirmedOrderId && (
+                <PaymentProofUploader
+                  orderId={confirmedOrderId}
+                  orderNumber={confirmedOrder}
+                  orderTotal={cartTotals(items).total}
+                />
+              )}
+
+              {/* Actions */}
+              <div className="flex flex-wrap justify-center gap-3 pt-2">
+                <Link to="/conta" className="bg-primary text-primary-foreground px-5 py-3 rounded-xl font-semibold text-sm">Acompanhar pedido</Link>
+                <a href={whatsappLink(`Olá, fiz o pedido ${confirmedOrder} e já enviei o comprovativo de pagamento. Por favor confirme.`)} target="_blank" rel="noreferrer"
+                  className="bg-whatsapp text-white px-5 py-3 rounded-xl font-semibold flex items-center gap-2 text-sm">
+                  <MessageCircle className="w-4 h-4" /> Confirmar por WhatsApp
                 </a>
-                <Link to="/produtos" className="border px-5 py-3 rounded-lg font-semibold">Continuar a comprar</Link>
+                <Link to="/produtos" className="border px-5 py-3 rounded-xl font-semibold text-sm">Continuar a comprar</Link>
               </div>
             </div>
           )}

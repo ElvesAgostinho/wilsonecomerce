@@ -3,32 +3,38 @@ import { useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { getDashboardKPIs, getAllOrders, updateOrderStatus, getAllCustomers } from "@/services/admin";
-import { adminGetQuotations, adminGetAllPaymentProofs, adminReviewPaymentProof } from "@/services/content";
+import { adminGetQuotations } from "@/services/content";
 import { ProductManager } from "@/components/admin/ProductManager";
 import { BlogManager, HighlightsManager, CategoriesManager } from "@/components/admin/ContentManagers";
+import { BrandsManager } from "@/components/admin/BrandsManager";
+import { CouponsManager } from "@/components/admin/CouponsManager";
+import { PaymentsManager } from "@/components/admin/PaymentsManager";
+import { UsersManager } from "@/components/admin/UsersManager";
 import { formatKz } from "@/lib/format";
 import { toast } from "sonner";
 import {
   LayoutDashboard, Package, ShoppingBag, Users, FileText, Newspaper,
   Star, Banknote, LogOut, AlertTriangle, Loader2, Check,
-  X, Eye, ChevronRight, TrendingUp, BarChart3, Tag, UserCog
+  X, Eye, ChevronRight, TrendingUp, BarChart3, Tag, UserCog,
+  Building2, Ticket,
 } from "lucide-react";
-import { UsersManager } from "@/components/admin/UsersManager";
 
 export const Route = createFileRoute("/admin")({ component: Admin });
 
 const P = "#6B21A8", GOLD = "#F5C400", DARK = "#0F0B1E", NAVY = "#1A1F6E";
 
 const MENU = [
-  { id: "dashboard", label: "Dashboard", Icon: LayoutDashboard },
-  { id: "orders", label: "Pedidos", Icon: Package },
-  { id: "products", label: "Produtos", Icon: ShoppingBag },
-  { id: "categories", label: "Categorias", Icon: Tag },
-  { id: "payments", label: "Pagamentos", Icon: Banknote },
-  { id: "blog", label: "Blog", Icon: Newspaper },
-  { id: "highlights", label: "Acontecimentos", Icon: Star },
-  { id: "quotations", label: "Cotações",      Icon: FileText },
-  { id: "customers", label: "Utilizadores",  Icon: UserCog },
+  { id: "dashboard",   label: "Dashboard",       Icon: LayoutDashboard },
+  { id: "orders",      label: "Pedidos",          Icon: Package },
+  { id: "products",   label: "Produtos",         Icon: ShoppingBag },
+  { id: "categories", label: "Categorias",       Icon: Tag },
+  { id: "brands",     label: "Marcas",           Icon: Building2 },
+  { id: "coupons",    label: "Cupões",           Icon: Ticket },
+  { id: "payments",   label: "Pagamentos",       Icon: Banknote },
+  { id: "blog",       label: "Blog",             Icon: Newspaper },
+  { id: "highlights", label: "Acontecimentos",   Icon: Star },
+  { id: "quotations", label: "Cotações",         Icon: FileText },
+  { id: "customers",  label: "Utilizadores",     Icon: UserCog },
 ];
 
 const STATUS_COLORS: Record<string, string> = {
@@ -296,6 +302,15 @@ function Admin() {
 
         {/* Utilizadores */}
         {tab === "customers" && <UsersManager />}
+
+        {/* Marcas */}
+        {tab === "brands" && <BrandsManager />}
+
+        {/* Cup&#245;es */}
+        {tab === "coupons" && <CouponsManager />}
+
+        {/* Pagamentos — componente completo com preview + WhatsApp */}
+        {tab === "payments" && <PaymentsManager />}
       </main>
     </div>
   );
