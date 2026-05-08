@@ -95,13 +95,9 @@ export async function createOrder(
     note: "Pedido criado",
   });
 
-  // 5. Decrement stock for each item
-  for (const item of payload.items) {
-    await supabase.rpc("decrement_stock", {
-      p_product_id: item.product_id,
-      p_qty: item.qty,
-    });
-  }
+  // NOTE: Stock deduction happens automatically via DB trigger
+  // (trg_auto_stock_deduct) when order_items are inserted above.
+  // The trigger also increments sales_count and registers stock_movements.
 
   return { order: order as Order, order_number: order.order_number };
 }
