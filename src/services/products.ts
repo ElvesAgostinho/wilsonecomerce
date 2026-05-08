@@ -73,8 +73,9 @@ export async function searchProducts(q: string, limit = 10): Promise<Product[]> 
     .ilike("name", `%${q}%`)
     .limit(limit);
   if (error) return [];
-  return (data ?? []) as Product[];
+  return (data ?? []) as unknown as Product[];
 }
+
 
 // ─── CATEGORIES ───────────────────────────────────────────────
 

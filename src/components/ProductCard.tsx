@@ -29,12 +29,27 @@ export function ProductCard({ product }: { product: Product }) {
     <div className="group bg-card border rounded-xl overflow-hidden hover:shadow-elevated transition-all flex flex-col">
       <div className="relative aspect-square bg-secondary overflow-hidden">
         <Link to="/produto/$id" params={{ id: product.id }}>
-          <img
-            src={mainImage}
-            alt={product.name}
-            loading="lazy"
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform"
-          />
+          {mainImage ? (
+            <img
+              src={mainImage}
+              alt={product.name}
+              loading="lazy"
+              className="w-full h-full object-cover group-hover:scale-105 transition-transform"
+              onError={(e) => {
+                (e.target as HTMLImageElement).style.display = "none";
+                (e.target as HTMLImageElement).nextElementSibling?.classList.remove("hidden");
+              }}
+            />
+          ) : null}
+          {/* Placeholder shown when no image or image fails */}
+          <div className={`absolute inset-0 flex flex-col items-center justify-center bg-gradient-to-br from-purple-50 to-indigo-100 ${mainImage ? "hidden" : ""}`}>
+            <svg className="w-14 h-14 mb-2 opacity-25" viewBox="0 0 24 24" fill="none" stroke="#6B21A8" strokeWidth="1.2">
+              <rect x="3" y="3" width="18" height="18" rx="3"/>
+              <circle cx="8.5" cy="8.5" r="1.5"/>
+              <path d="M21 15l-5-5L5 21"/>
+            </svg>
+            <span className="text-[10px] font-bold text-purple-300 uppercase tracking-widest">Sem imagem</span>
+          </div>
         </Link>
         <div className="absolute top-2 left-2 flex flex-col gap-1">
           {product.badge && (

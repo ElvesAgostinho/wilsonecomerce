@@ -1,7 +1,7 @@
 import { useRef, useState, useEffect, useCallback } from "react";
 import { ChevronLeft, ChevronRight, ShoppingCart, Heart } from "lucide-react";
 import { Link } from "@tanstack/react-router";
-import { useCart } from "@/store/cart";
+import { cartActions, useCart } from "@/store/cart";
 import { formatKz } from "@/lib/format";
 
 const P = "#6B21A8";
@@ -31,7 +31,7 @@ export function ProductCarousel({ products, isLoading }: Props) {
   const pausedRef = useRef(false);
   const [canLeft, setCanLeft] = useState(false);
   const [canRight, setCanRight] = useState(true);
-  const { addItem } = useCart();
+  const { wishlist } = useCart();
 
   /* ── arrow state ── */
   const updateArrows = useCallback(() => {
@@ -125,10 +125,15 @@ export function ProductCarousel({ products, isLoading }: Props) {
             <ProductCard
               key={p.id}
               product={p}
-              onAdd={() => addItem({
+              onAdd={() => cartActions.add({
                 id: p.id, name: p.name, price: p.price,
                 image: p.main_image ?? "", qty: 1,
-              })}
+                stock: 999, rating: 0, reviews_count: 0,
+                description: "", is_flash: false, is_active: true,
+                is_featured: false, slug: p.id, sku: "",
+                badge: null, old_price: p.old_price ?? null,
+                brand: null, category: null, sales_count: 0, main_image: p.main_image ?? null,
+              } as any)}
             />
           ))
         }
@@ -163,7 +168,13 @@ function ProductCard({ product: p, onAdd }: { product: Product; onAdd: () => voi
             alt={p.name}
             className="max-w-full max-h-full object-contain p-4 transition-transform duration-500 group-hover:scale-105"
           />
-          : <div className="text-gray-300 text-xs">Sem imagem</div>
+          : <div className="flex flex-col items-center justify-center w-full h-full bg-gradient-to-br from-purple-50 to-indigo-100">
+              <svg className="w-12 h-12 opacity-20" viewBox="0 0 24 24" fill="none" stroke="#6B21A8" strokeWidth="1.2">
+                <rect x="3" y="3" width="18" height="18" rx="3"/>
+                <circle cx="8.5" cy="8.5" r="1.5"/>
+                <path d="M21 15l-5-5L5 21"/>
+              </svg>
+            </div>
         }
 
         {/* Heart — hidden until hover */}

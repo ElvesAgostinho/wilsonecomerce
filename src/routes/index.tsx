@@ -270,7 +270,7 @@ function HomePage() {
       {/* ═══ 4b. BARRA DE SERVIÇOS / TRUST BAR ═══ */}
       <section className="bg-white border-y" style={{ borderColor: "#EDE9F8" }}>
         <div className="container mx-auto px-6 py-5">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-0 divide-x" style={{ divideColor: "#EDE9F8" }}>
+          <div className="grid grid-cols-2 md:grid-cols-4 divide-x divide-purple-100">
             {[
               {
                 icon: (

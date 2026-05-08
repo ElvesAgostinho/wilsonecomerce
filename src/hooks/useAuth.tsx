@@ -31,22 +31,29 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // Get initial session
-    supabase.auth.getSession().then(({ data: { session } }) => {
+    let mounted = true;
+
+    // Get initial session ONCE
+    supabase.auth.getSession().then(async ({ data: { session } }) => {
+      if (!mounted) return;
       setUser(session?.user ?? null);
       if (session?.user) {
-        getProfile(session.user.id).then(setProfile);
+        const prof = await getProfile(session.user.id);
+        if (mounted) setProfile(prof);
       }
-      setLoading(false);
+      if (mounted) setLoading(false);
     });
 
-    // Listen to auth changes
+    // Listen to auth changes — skip INITIAL_SESSION (already handled above)
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      async (_event, session) => {
+      async (event, session) => {
+        if (!mounted) return;
+        // INITIAL_SESSION is handled by getSession() above — skip to avoid double call
+        if (event === "INITIAL_SESSION") return;
         setUser(session?.user ?? null);
         if (session?.user) {
           const prof = await getProfile(session.user.id);
-          setProfile(prof);
+          if (mounted) setProfile(prof);
         } else {
           setProfile(null);
         }
@@ -54,7 +61,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
     );
 
-    return () => subscription.unsubscribe();
+    return () => {
+      mounted = false;
+      subscription.unsubscribe();
+    };
   }, []);
 
   const handleSignOut = async () => {
