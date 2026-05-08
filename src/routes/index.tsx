@@ -28,7 +28,7 @@ const SERVICES = [
     Icon: Shield,
     title: "Segurança da Informação",
     desc: "Firewalls pfSense & Sophos, VPNs, protecção de endpoints e auditoria de segurança.",
-    img: "https://images.unsplash.com/photo-1510511459019-5d05af948c2c?auto=format&fit=crop&w=800&q=80",
+    img: "https://images.unsplash.com/photo-1563206767-5b18f218e8de?auto=format&fit=crop&w=800&q=80",
   },
   {
     Icon: Camera,
@@ -370,15 +370,15 @@ function HomePage() {
             <div className="relative">
               <div className="grid grid-cols-2 gap-3" style={{ height: "380px" }}>
                 <div className="row-span-2 rounded-3xl overflow-hidden shadow-elevated">
-                  <img src="https://images.unsplash.com/photo-1573164713988-8665fc963095?auto=format&fit=crop&w=600&q=80"
+                  <img src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=600&q=80"
                     alt="3ADM equipa" className="w-full h-full object-cover" />
                 </div>
                 <div className="rounded-3xl overflow-hidden">
-                  <img src="https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=400&q=70"
+                  <img src="https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=400&q=80"
                     alt="Infraestrutura" className="w-full h-full object-cover" />
                 </div>
                 <div className="rounded-3xl overflow-hidden">
-                  <img src="https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=400&q=70"
+                  <img src="https://images.unsplash.com/photo-1517694712202-14dd9538aa97?auto=format&fit=crop&w=400&q=80"
                     alt="Tecnologia" className="w-full h-full object-cover" />
                 </div>
               </div>
