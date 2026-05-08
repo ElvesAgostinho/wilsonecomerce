@@ -127,8 +127,8 @@ function HomePage() {
         {/* ── Text content — apenas metade esquerda ── */}
         <div className="relative z-10" style={{ paddingLeft: "max(1.5rem, calc((100vw - 1280px) / 2 + 1.5rem))", paddingRight: 0 }}>
           <div className="max-w-[50%] py-24 pr-10" style={{ minHeight: "82vh", display: "flex", flexDirection: "column", justifyContent: "center" }}>
-            <h1 className="font-black text-white uppercase leading-tight mb-4"
-              style={{ fontSize: "clamp(2rem, 4vw, 3.2rem)" }}>
+            <h1 className="font-semibold text-white uppercase leading-tight mb-4"
+              style={{ fontSize: "clamp(2rem, 3.5vw, 2.8rem)", letterSpacing: "1px" }}>
               Impulsionando o
               <span className="block" style={{ color: GOLD }}>Sucesso</span>
               Tecnológico
@@ -136,19 +136,18 @@ function HomePage() {
 
             <div className="mb-5" style={{ width: 55, height: 4, background: GOLD }} />
 
-            <p className="text-white/65 leading-relaxed mb-8 max-w-xs" style={{ fontSize: "0.95rem" }}>
+            <p className="text-white/80 font-light leading-relaxed mb-8 max-w-xs" style={{ fontSize: "1.05rem" }}>
               Comércio e prestação de serviços especializados em TI.
             </p>
 
             <div className="flex flex-wrap gap-3">
               <Link to="/servicos"
-                className="inline-flex items-center gap-2 px-7 py-3 font-black text-sm uppercase tracking-wider hover:opacity-90 transition-opacity"
+                className="inline-flex items-center gap-2 px-8 py-3 font-medium text-sm uppercase tracking-widest hover:opacity-90 transition-opacity"
                 style={{ background: GOLD, color: DARK }}>
                 SABER MAIS <ArrowRight className="w-4 h-4" />
               </Link>
               <Link to="/cotacao"
-                className="inline-flex items-center gap-2 px-7 py-3 font-black text-sm uppercase tracking-wider border-2 text-white hover:bg-white/10 transition-all"
-                style={{ borderColor: "rgba(255,255,255,0.4)" }}>
+                className="inline-flex items-center gap-2 px-8 py-3 font-medium text-sm uppercase tracking-widest border border-white/60 text-white hover:bg-white/10 transition-all">
                 SOLICITAR COTAÇÃO
               </Link>
             </div>
@@ -171,9 +170,9 @@ function HomePage() {
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
             {STATS.map(s => (
               <div key={s.l} className="group">
-                <div className="text-3xl md:text-4xl font-black mb-1 group-hover:scale-110 transition-transform inline-block"
+                <div className="text-3xl md:text-4xl font-bold mb-1 group-hover:scale-110 transition-transform inline-block"
                   style={{ color: P }}>{s.n}</div>
-                <div className="text-xs font-bold text-gray-400 uppercase tracking-widest">{s.l}</div>
+                <div className="text-xs font-semibold text-gray-400 uppercase tracking-widest">{s.l}</div>
               </div>
             ))}
           </div>
@@ -190,7 +189,7 @@ function HomePage() {
                   NOVIDADES
                 </div>
                 <div className="w-12 h-1 mb-3" style={{ background: GOLD }} />
-                <h2 className="text-3xl font-black uppercase" style={{ color: DARK }}>
+                <h2 className="text-3xl font-bold uppercase" style={{ color: DARK }}>
                   PRODUTOS EM DESTAQUE
                 </h2>
               </div>
@@ -213,7 +212,7 @@ function HomePage() {
               ÁREAS DE NEGÓCIO
             </div>
             <div className="w-14 h-1 mx-auto mb-5" style={{ background: GOLD }} />
-            <h2 className="text-3xl font-black uppercase" style={{ color: DARK }}>O QUE FAZEMOS</h2>
+            <h2 className="text-3xl font-bold uppercase" style={{ color: DARK }}>O QUE FAZEMOS</h2>
             <p className="text-gray-500 mt-3 max-w-2xl mx-auto">
               Soluções tecnológicas integradas para empresas de todos os sectores em Angola.
             </p>
@@ -249,7 +248,7 @@ function HomePage() {
                     3ADM · {String(i + 1).padStart(2, "0")}
                   </div>
                   <div className="w-10 h-1 mb-4" style={{ background: GOLD }} />
-                  <h3 className="text-2xl font-black uppercase leading-tight mb-4" style={{ color: DARK }}>
+                  <h3 className="text-2xl font-bold uppercase leading-tight mb-4" style={{ color: DARK }}>
                     {svc.title}
                   </h3>
                   <p className="text-gray-500 leading-relaxed mb-6">{svc.desc}</p>
@@ -339,7 +338,7 @@ function HomePage() {
                 SOBRE NÓS
               </div>
               <div className="w-12 h-1 mb-5" style={{ background: GOLD }} />
-              <h2 className="text-3xl font-black uppercase leading-tight mb-5" style={{ color: DARK }}>
+              <h2 className="text-3xl font-bold uppercase leading-tight mb-5" style={{ color: DARK }}>
                 TECNOLOGIA COM <span style={{ color: P }}>EXPERIÊNCIA E INOVAÇÃO</span>
               </h2>
               <p className="text-gray-500 leading-relaxed mb-4">
@@ -398,7 +397,7 @@ function HomePage() {
           <div className="text-center mb-8">
             <div className="text-xs font-black tracking-widest mb-2 uppercase" style={{ color: P }}>ECOSSISTEMA</div>
             <div className="w-12 h-1 mx-auto mb-4" style={{ background: GOLD }} />
-            <h2 className="text-2xl font-black uppercase" style={{ color: DARK }}>PARCERIAS ESTRATÉGICAS</h2>
+            <h2 className="text-2xl font-bold uppercase" style={{ color: DARK }}>PARCERIAS ESTRATÉGICAS</h2>
           </div>
           <div className="flex flex-wrap justify-center gap-3">
             {PARTNERS.map(name => (
@@ -430,7 +429,7 @@ function HomePage() {
             <div className="text-center mb-10">
               <div className="text-xs font-black tracking-widest mb-2 uppercase" style={{ color: P }}>INSTITUCIONAL</div>
               <div className="w-12 h-1 mx-auto mb-4" style={{ background: GOLD }} />
-              <h2 className="text-3xl font-black uppercase" style={{ color: DARK }}>ÚLTIMOS ACONTECIMENTOS</h2>
+              <h2 className="text-3xl font-bold uppercase" style={{ color: DARK }}>ÚLTIMOS ACONTECIMENTOS</h2>
             </div>
             <div className="grid md:grid-cols-3 gap-6">
               {highlights.map((h: any) => (

@@ -78,13 +78,13 @@ export function Header() {
                 <Link
                   key={item.to}
                   to={item.to}
-                  className="flex items-center px-5 h-full text-[13px] font-bold tracking-wide whitespace-nowrap transition-all relative"
+                  className="flex items-center px-5 h-full text-[13px] font-medium tracking-wide whitespace-nowrap transition-all relative"
                   style={{ color: "#444" }}
                   activeProps={{
                     style: {
                       color: "white",
                       background: `linear-gradient(135deg, ${NAVY}, ${P})`,
-                      fontWeight: 800,
+                      fontWeight: 600,
                     }
                   }}
                   inactiveProps={{
