@@ -1,12 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { Check, Loader2 } from "lucide-react";
+import { Check, Loader2, MessageCircle, User } from "lucide-react";
 import { cartActions, cartTotals, useCart } from "@/store/cart";
 import { formatKz } from "@/lib/format";
 import { useAuth } from "@/hooks/useAuth";
 import { createOrder } from "@/services/orders";
 import { toast } from "sonner";
-import { MessageCircle } from "lucide-react";
 import { whatsappLink } from "@/lib/format";
 import { PaymentProofUploader } from "@/components/PaymentProofUploader";
 
@@ -21,7 +20,7 @@ const steps = ["Dados", "Entrega", "Pagamento", "Confirmação"];
 
 function Checkout() {
   const { items } = useCart();
-  const { user } = useAuth();
+  const { user, profile } = useAuth();
   const [step, setStep] = useState(0);
   const [loading, setLoading] = useState(false);
   const [confirmedOrder, setConfirmedOrder] = useState<string | null>(null);
@@ -30,8 +29,15 @@ function Checkout() {
 
   // Form state
   const [form, setForm] = useState({
-    full_name: "", email: "", phone: "", nif: "",
-    province: "Luanda", city: "", street: "", reference: "", notes: "",
+    full_name: profile?.full_name ?? "", 
+    email: user?.email ?? "", 
+    phone: profile?.phone ?? "", 
+    nif: "",
+    province: profile?.province ?? "Luanda", 
+    city: "", 
+    street: "", 
+    reference: "", 
+    notes: "",
     delivery: "domicilio",
   });
 
@@ -45,8 +51,6 @@ function Checkout() {
     try {
       const { order_number, order } = await createOrder({
         user_id: user?.id,
-        guest_email: !user ? form.email : undefined,
-        guest_phone: !user ? form.phone : undefined,
         items: items.map(it => ({
           product_id: it.product.id,
           sku: it.product.sku,
@@ -81,6 +85,23 @@ function Checkout() {
       setLoading(false);
     }
   };
+
+  if (!user) {
+    return (
+      <div className="container mx-auto px-4 py-20 flex flex-col items-center justify-center min-h-[60vh] text-center">
+        <div className="w-20 h-20 bg-purple-50 rounded-full flex items-center justify-center mb-6">
+          <User className="w-10 h-10 text-purple-600" />
+        </div>
+        <h1 className="text-3xl font-black mb-3" style={{ color: "#0F0B1E" }}>Login Necessário</h1>
+        <p className="text-gray-500 mb-8 max-w-md">
+          Para finalizar a sua compra e garantirmos o histórico e segurança dos seus pedidos, é necessário ter uma conta.
+        </p>
+        <Link to="/conta" className="bg-purple-700 text-white px-8 py-3.5 rounded-xl font-bold hover:bg-purple-800 transition-all shadow-md">
+          Entrar ou Criar Conta
+        </Link>
+      </div>
+    );
+  }
 
   return (
     <div className="container mx-auto px-4 py-6">
