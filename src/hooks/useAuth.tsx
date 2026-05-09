@@ -13,6 +13,7 @@ interface AuthState {
   loading: boolean;
   isAdmin: boolean;
   isB2B: boolean;
+  isLoggingOut: boolean;
   signOut: () => Promise<void>;
 }
 
@@ -22,6 +23,7 @@ const AuthContext = createContext<AuthState>({
   loading: true,
   isAdmin: false,
   isB2B: false,
+  isLoggingOut: false,
   signOut: async () => {},
 });
 
@@ -29,21 +31,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<import("@supabase/supabase-js").User | null>(null);
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
-  // Track which user ID we've already fetched the profile for — prevents duplicate calls
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
   const fetchedForRef = useRef<string | null>(null);
 
   useEffect(() => {
     let mounted = true;
 
     const fetchProfileOnce = async (userId: string) => {
-      // Skip if we already have profile data for this user
       if (fetchedForRef.current === userId) return;
       fetchedForRef.current = userId;
-      const prof = await getProfile(userId);
-      if (mounted) setProfile(prof);
+      try {
+        const prof = await getProfile(userId);
+        if (mounted) setProfile(prof);
+      } catch (err) {
+        console.error("Error fetching profile", err);
+        if (mounted) setProfile(null);
+      }
     };
 
-    // Get initial session — single call, no duplication
     supabase.auth.getSession().then(async ({ data: { session } }) => {
       if (!mounted) return;
       setUser(session?.user ?? null);
@@ -53,24 +58,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (mounted) setLoading(false);
     });
 
-    // Listen to auth state changes — only handle meaningful events
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       async (event, session) => {
         if (!mounted) return;
-        // Skip INITIAL_SESSION — handled by getSession above
-        // Skip TOKEN_REFRESHED — user hasn't changed, no need to re-fetch profile
         if (event === "INITIAL_SESSION" || event === "TOKEN_REFRESHED") return;
 
         const newUser = session?.user ?? null;
         setUser(newUser);
 
         if (newUser) {
-          // Only fetch profile if user ID actually changed
           if (fetchedForRef.current !== newUser.id) {
             await fetchProfileOnce(newUser.id);
           }
         } else {
-          // Signed out — clear everything
           fetchedForRef.current = null;
           setProfile(null);
         }
@@ -85,23 +85,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const handleSignOut = async () => {
-    await supabase.auth.signOut();
+    setIsLoggingOut(true);
+    try {
+      await supabase.auth.signOut();
+    } catch (err) {
+      console.warn("SignOut API failed, clearing local state anyway", err);
+    }
     fetchedForRef.current = null;
     setUser(null);
     setProfile(null);
   };
 
+  const isAdmin = profile?.role === "admin" || profile?.role === "super_admin";
+  const isB2B = profile?.role === "b2b" || isAdmin;
+
   return (
-    <AuthContext.Provider
-      value={{
-        user,
-        profile,
-        loading,
-        isAdmin: profile?.role === "admin" || profile?.role === "super_admin",
-        isB2B: profile?.role === "b2b" || profile?.role === "admin" || profile?.role === "super_admin",
-        signOut: handleSignOut,
-      }}
-    >
+    <AuthContext.Provider value={{ user, profile, loading, isAdmin, isB2B, isLoggingOut, signOut: handleSignOut }}>
       {children}
     </AuthContext.Provider>
   );

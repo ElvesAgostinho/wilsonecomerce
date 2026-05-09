@@ -102,8 +102,6 @@
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    /* Prevent layout shift caused by scrollbar appearing */
-    overflow-x: hidden;
   }
   h1, h2, h3 { font-weight: 800; }
   /* Fix Firefox input styling */

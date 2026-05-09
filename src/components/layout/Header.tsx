@@ -35,8 +35,7 @@ export function Header() {
 
   const handleLogout = async () => {
     await signOut();
-    navigate({ to: "/" });
-    setOpen(false);
+    window.location.href = "/";
   };
 
   useEffect(() => {

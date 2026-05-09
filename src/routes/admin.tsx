@@ -63,14 +63,14 @@ function KpiCard({ icon: Icon, label, value, color }: any) {
 }
 
 function Admin() {
-  const { profile, loading, isAdmin, signOut } = useAuth();
+  const { profile, loading, isAdmin, signOut, isLoggingOut } = useAuth();
   const navigate = useNavigate();
   const [tab, setTab] = useState("dashboard");
   const qc = useQueryClient();
 
   const handleSignOut = async () => {
     await signOut();
-    navigate({ to: "/" });
+    window.location.href = "/"; // Force hard reload to clear all admin query caches
   };
 
   const { data: kpis, isError: kpiError } = useQuery({ queryKey: ["admin", "kpis"], queryFn: getDashboardKPIs, enabled: isAdmin });
@@ -85,7 +85,7 @@ function Admin() {
 
   const isError = kpiError || orderError || quoteError;
 
-  if (loading) return <div className="min-h-screen flex items-center justify-center bg-white"><Loader2 className="w-10 h-10 animate-spin text-primary" /></div>;
+  if (loading || isLoggingOut) return <div className="min-h-screen flex items-center justify-center bg-white"><Loader2 className="w-10 h-10 animate-spin text-primary" /></div>;
 
   if (!isAdmin) return (
     <div className="min-h-screen flex flex-col items-center justify-center p-4 text-center">

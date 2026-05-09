@@ -26,9 +26,7 @@ const ROLES = [
 type Role = typeof ROLES[number]["value"];
 
 async function getAdminUsers() {
-  const { data, error } = await supabase
-    .from("admin_users_view" as any)
-    .select("*");
+  const { data, error } = await supabase.rpc("get_admin_users_fn");
   if (error) throw error;
   return (data ?? []) as any[];
 }
@@ -217,7 +215,7 @@ export function UsersManager() {
         </div>
       ) : (
         <div className="bg-white rounded-2xl shadow-sm border overflow-hidden">
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto min-h-[260px]">
             <table className="w-full text-sm">
               <thead style={{ background: "#F5F3FF" }}>
                 <tr>
@@ -273,16 +271,12 @@ export function UsersManager() {
                         )}
                       </td>
 
-                      {/* Papel — dropdown para super_admin, badge para os restantes */}
+                      {/* Papel */}
                       <td className="px-4 py-3">
                         <RoleDropdown
                           userId={u.id}
                           currentRole={u.role}
-                          disabled={!isSuperAdmin || isMe}
                         />
-                        {isMe && (
-                          <div className="text-[10px] text-gray-400 mt-0.5">Não pode alterar o seu próprio papel</div>
-                        )}
                       </td>
 
                       {/* Localização */}
@@ -299,11 +293,10 @@ export function UsersManager() {
                       {/* Estado activo */}
                       <td className="px-4 py-3">
                         <button
-                          disabled={!isSuperAdmin || isMe}
-                          onClick={() => isSuperAdmin && !isMe && toggleActive.mutate({ id: u.id, active: u.is_active })}
+                          onClick={() => !isMe && toggleActive.mutate({ id: u.id, active: u.is_active })}
                           className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold transition-all
                             ${u.is_active ? "bg-green-100 text-green-700" : "bg-red-100 text-red-600"}
-                            ${isSuperAdmin && !isMe ? "hover:opacity-80 cursor-pointer" : "cursor-default opacity-70"}`}
+                            ${!isMe ? "hover:opacity-80 cursor-pointer" : "cursor-default opacity-70"}`}
                         >
                           {u.is_active
                             ? <><ToggleRight className="w-3 h-3" /> Activo</>
