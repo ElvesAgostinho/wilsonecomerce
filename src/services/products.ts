@@ -27,8 +27,9 @@ export async function getProducts(opts?: {
     .order("is_featured", { ascending: false })
     .order("sales_count", { ascending: false });
 
-  if (opts?.category) query = query.eq("categories.slug", opts.category);
-  if (opts?.brand) query = query.eq("brands.slug", opts.brand);
+  // NOTE: Filtering on joined-table columns (brands.slug, categories.slug) does NOT work
+  // in PostgREST via the JS client without using explicit subquery syntax.
+  // Client-side filtering (useMemo in produtos.tsx) handles category/brand filtering correctly.
   if (opts?.flash) query = query.eq("is_flash", true);
   if (opts?.featured) query = query.eq("is_featured", true);
   if (opts?.minPrice) query = query.gte("price", opts.minPrice);
@@ -39,7 +40,10 @@ export async function getProducts(opts?: {
   if (opts?.offset) query = query.range(opts.offset, (opts.offset + (opts.limit ?? 20)) - 1);
 
   const { data, error } = await query;
-  if (error) throw error;
+  if (error) {
+    console.error("[getProducts] Supabase error:", error.message);
+    throw error;
+  }
   return (data ?? []) as Product[];
 }
 

@@ -5,7 +5,7 @@ import {
 } from "lucide-react";
 import { whatsappLink } from "@/lib/format";
 import { ProductCarousel } from "@/components/ProductCarousel";
-import { useNewProducts, useBlogPosts } from "@/hooks/useProducts";
+import { useProducts, useBlogPosts } from "@/hooks/useProducts";
 import { useQuery } from "@tanstack/react-query";
 import { getHighlights } from "@/services/content";
 
@@ -63,16 +63,9 @@ const SERVICES = [
 ];
 
 const PARTNERS = [
-  { name: "HP", logo: "https://logo.clearbit.com/hp.com" },
-  { name: "Microsoft", logo: "https://logo.clearbit.com/microsoft.com" },
-  { name: "Cisco", logo: "https://logo.clearbit.com/cisco.com" },
-  { name: "Ubiquiti", logo: "https://logo.clearbit.com/ui.com" },
-  { name: "Sophos", logo: "https://logo.clearbit.com/sophos.com" },
-  { name: "PfSense", logo: "https://logo.clearbit.com/pfsense.org" },
-  { name: "TrueNAS", logo: "https://logo.clearbit.com/truenas.com" },
-  { name: "Zimbra", logo: "https://logo.clearbit.com/zimbra.com" },
-  { name: "OpenStack", logo: "https://logo.clearbit.com/openstack.org" },
-  { name: "Dolibarr", logo: "https://logo.clearbit.com/dolibarr.org" },
+  "HP", "Microsoft", "OwnCloud", "pfSense",
+  "Zimbra", "Dolibarr", "Sophos", "OpenStack",
+  "Untangle", "XigmaNAS", "FreeNAS",
 ];
 
 const STATS = [
@@ -86,12 +79,18 @@ const STATS = [
 
 /* ══════════════════════════════════════════════════ */
 function HomePage() {
-  const { data: newProducts = [], isLoading } = useNewProducts();
-  const { data: highlights = [] } = useQuery({ queryKey: ["highlights",3], queryFn: () => getHighlights(3) });
+  const { data: newProducts = [], isLoading } = useProducts({ limit: 12 });
+  const { data: highlights = [] } = useQuery({
+    queryKey: ["highlights", 3],
+    queryFn: async () => {
+      try { return await getHighlights(3); } catch { return []; }
+    },
+  });
   const { data: blogPosts = [] } = useBlogPosts(3);
 
   return (
     <div>
+
       {/* ═══ 1. HERO — Premium two-column ═══ */}
       <section
         className="relative"
@@ -193,29 +192,29 @@ function HomePage() {
       </section>
 
       {/* ═══ 3. PRODUTOS EM DESTAQUE — Carousel ═══ */}
-      {(newProducts.length > 0 || isLoading) && (
-        <section className="py-14 bg-white">
-          <div className="container mx-auto px-6">
-            <div className="flex items-end justify-between mb-8">
-              <div>
-                <div className="text-xs font-black tracking-widest mb-2 uppercase" style={{ color: P }}>
-                  NOVIDADES
-                </div>
-                <div className="w-12 h-1 mb-3" style={{ background: GOLD }} />
-                <h2 className="text-3xl font-bold uppercase" style={{ color: DARK }}>
-                  PRODUTOS EM DESTAQUE
-                </h2>
+      <section className="py-14 bg-white">
+        <div className="container mx-auto px-6">
+          <div className="flex items-end justify-between mb-8">
+            <div>
+              <div className="text-xs font-black tracking-widest mb-2 uppercase" style={{ color: P }}>
+                NOVIDADES
               </div>
-              <Link to="/produtos"
-                className="hidden md:inline-flex items-center gap-2 text-sm font-black hover:underline"
-                style={{ color: P }}>
-                VER TODOS <ArrowRight className="w-4 h-4" />
-              </Link>
+              <div className="w-12 h-1 mb-3" style={{ background: GOLD }} />
+              <h2 className="text-3xl font-bold uppercase" style={{ color: DARK }}>
+                PRODUTOS EM DESTAQUE
+              </h2>
             </div>
-            <ProductCarousel products={newProducts} isLoading={isLoading} />
+            <Link
+              to="/produtos"
+              className="hidden md:inline-flex items-center gap-2 text-sm font-black hover:underline"
+              style={{ color: P }}
+            >
+              VER TODOS <ArrowRight className="w-4 h-4" />
+            </Link>
           </div>
-        </section>
-      )}
+          <ProductCarousel products={newProducts} isLoading={isLoading} />
+        </div>
+      </section>
 
       {/* ═══ 4. SERVIÇOS SISTEC-style (alternating) ═══ */}
       <section className="py-16" style={{ background: "#F5F3FF" }}>
@@ -458,41 +457,32 @@ function HomePage() {
         </div>
       </section>
 
-      {/* ═══ 6. PARCEIROS — Carrossel Dinâmico SISTEC Style ═══ */}
+      {/* ═══ 6. PARCEIROS — Text style ═══ */}
       <section className="py-16 bg-white overflow-hidden border-t border-b border-gray-100">
-        <div className="container mx-auto px-6 mb-10 text-center">
-          <div className="text-xs font-bold tracking-widest mb-3 uppercase" style={{ color: P }}>ECOSSISTEMA</div>
-          <div className="w-12 h-1 mx-auto mb-5" style={{ background: GOLD }} />
-          <h2 className="text-2xl font-bold uppercase" style={{ color: DARK }}>PARCERIAS ESTRATÉGICAS</h2>
-        </div>
-        
-        <div className="relative flex overflow-x-hidden group">
-          {/* Marquee Container */}
-          <div className="animate-marquee flex items-center gap-24 whitespace-nowrap py-12">
-            {[...PARTNERS, ...PARTNERS].map((p, index) => (
-              <div 
-                key={`${p.name}-${index}`} 
-                className="flex items-center justify-center transition-all duration-500 hover:scale-110 min-w-[200px]"
+        <div className="container mx-auto px-6">
+          <div className="text-center mb-8">
+            <div className="text-xs font-black tracking-widest mb-2 uppercase" style={{ color: P }}>ECOSSISTEMA</div>
+            <div className="w-12 h-1 mx-auto mb-4" style={{ background: GOLD }} />
+            <h2 className="text-2xl font-bold uppercase" style={{ color: DARK }}>PARCERIAS ESTRATÉGICAS</h2>
+          </div>
+          <div className="flex flex-wrap justify-center gap-3">
+            {PARTNERS.map(name => (
+              <div key={name}
+                className="px-5 py-2.5 rounded-xl border font-black text-sm cursor-default transition-all hover:shadow-elevated hover:-translate-y-0.5"
+                style={{ borderColor: "#E5E0F0", color: DARK }}
+                onMouseEnter={e => {
+                  (e.currentTarget as HTMLElement).style.borderColor = P;
+                  (e.currentTarget as HTMLElement).style.color = P;
+                }}
+                onMouseLeave={e => {
+                  (e.currentTarget as HTMLElement).style.borderColor = "#E5E0F0";
+                  (e.currentTarget as HTMLElement).style.color = DARK;
+                }}
               >
-                <img 
-                  src={p.logo} 
-                  alt={p.name} 
-                  className="h-14 md:h-16 w-auto object-contain transition-all duration-300"
-                  onError={(e) => {
-                    const target = e.target as HTMLImageElement;
-                    target.style.display = 'none';
-                    if (target.parentElement) {
-                      target.parentElement.innerHTML = `<span class="text-xl font-black uppercase tracking-tighter" style="color: ${NAVY}">${p.name}</span>`;
-                    }
-                  }}
-                />
+                {name}
               </div>
             ))}
           </div>
-          
-          {/* Overlay Gradients for smooth fade effect */}
-          <div className="absolute inset-y-0 left-0 w-32 bg-gradient-to-r from-white to-transparent z-10 pointer-events-none" />
-          <div className="absolute inset-y-0 right-0 w-32 bg-gradient-to-l from-white to-transparent z-10 pointer-events-none" />
         </div>
       </section>
 

@@ -316,7 +316,7 @@ function Admin() {
         {/* Marcas */}
         {tab === "brands" && <BrandsManager />}
 
-        {/* Cup&#245;es */}
+        {/* Cupões */}
         {tab === "coupons" && <CouponsManager />}
 
         {/* Pagamentos — componente completo com preview + WhatsApp */}

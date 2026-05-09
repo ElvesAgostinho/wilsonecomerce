@@ -146,6 +146,7 @@ export function ProductCarousel({ products, isLoading }: Props) {
    Individual product card
 ───────────────────────────────────────────────────────────────── */
 function ProductCard({ product: p, onAdd }: { product: Product; onAdd: () => void }) {
+  const [imgError, setImgError] = useState(false);
   return (
     <div
       className="group shrink-0 bg-white rounded-2xl border flex flex-col overflow-hidden
@@ -162,11 +163,12 @@ function ProductCard({ product: p, onAdd }: { product: Product; onAdd: () => voi
         className="relative flex items-center justify-center overflow-hidden bg-gray-50"
         style={{ height: 196 }}
       >
-        {p.main_image
+        {p.main_image && !imgError
           ? <img
             src={p.main_image}
             alt={p.name}
             className="max-w-full max-h-full object-contain p-4 transition-transform duration-500 group-hover:scale-105"
+            onError={() => setImgError(true)}
           />
           : <div className="flex flex-col items-center justify-center w-full h-full bg-gradient-to-br from-purple-50 to-indigo-100">
               <svg className="w-12 h-12 opacity-20" viewBox="0 0 24 24" fill="none" stroke="#6B21A8" strokeWidth="1.2">

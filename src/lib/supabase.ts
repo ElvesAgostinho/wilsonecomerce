@@ -1,14 +1,21 @@
 import { createClient } from "@supabase/supabase-js";
 
-const SUPABASE_URL = "https://gfbykutcliwazsjlqtlq.supabase.co";
+// Use env vars with hardcoded fallback so dev works even without .env
+const SUPABASE_URL =
+  (typeof import.meta !== "undefined" && (import.meta as any).env?.VITE_SUPABASE_URL) ||
+  "https://gfbykutcliwazsjlqtlq.supabase.co";
 const SUPABASE_ANON_KEY =
+  (typeof import.meta !== "undefined" && (import.meta as any).env?.VITE_SUPABASE_ANON_KEY) ||
   "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdmYnlrdXRjbGl3YXpzamxxdGxxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzgxODUyMjYsImV4cCI6MjA5Mzc2MTIyNn0.kDjsJAFESVdjE96oroLNWy1YL8ITrqHB1sz3HXlXvKc";
 
 export const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
   auth: {
     persistSession: true,
     autoRefreshToken: true,
-    detectSessionInUrl: true,
+    detectSessionInUrl: false, // Disable in SSR to prevent URL parsing issues
+  },
+  global: {
+    headers: { "x-application-name": "wilson-ecommerce" },
   },
 });
 

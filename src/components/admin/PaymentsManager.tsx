@@ -2,7 +2,7 @@
  * 3ADM Admin — Payment Proofs Manager (completo)
  * Preview de imagem/PDF, Aprovar/Rejeitar, Notificar por WhatsApp
  */
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { adminGetAllPaymentProofs, adminReviewPaymentProof } from "@/services/content";
 import { useAuth } from "@/hooks/useAuth";
@@ -11,7 +11,7 @@ import { formatKz } from "@/lib/format";
 import { whatsappLink } from "@/lib/format";
 import {
   Loader2, CheckCircle2, XCircle, Clock, Eye, MessageCircle,
-  FileText, Image as ImageIcon, RefreshCw, Filter,
+  FileText, RefreshCw,
 } from "lucide-react";
 
 const P = "#6B21A8", DARK = "#0F0B1E", NAVY = "#1A1F6E";
@@ -181,11 +181,27 @@ export function PaymentsManager() {
   const { data: proofs = [], isLoading } = useQuery({
     queryKey: ["admin-payment-proofs"],
     queryFn: adminGetAllPaymentProofs,
-    refetchInterval: 30000, // refresh a cada 30s
+    // ── Anti-loop config ──────────────────────────────────────────
+    // Dados frescos por 1 min → evita refetch imediato ao montar/desmontar
+    staleTime: 60_000,
+    // Cache mantido 5 min após desmontar → preserva dados ao mudar de aba no admin
+    gcTime: 5 * 60_000,
+    // Polling estável a cada 60s (não reseta ao re-montar)
+    refetchInterval: 60_000,
+    // Sem refetch ao focar a janela do browser → elimina loop ao alt-tab
+    refetchOnWindowFocus: false,
+    // Apenas 1 retry em caso de erro de rede → evita storm de requests
+    retry: 1,
   });
 
-  const filtered = filter === "all" ? proofs : proofs.filter((p: any) => p.status === filter);
-  const pendingCount = proofs.filter((p: any) => p.status === "pending").length;
+  const filtered = useMemo(
+    () => filter === "all" ? proofs : proofs.filter((p: any) => p.status === filter),
+    [proofs, filter]
+  );
+  const pendingCount = useMemo(
+    () => proofs.filter((p: any) => p.status === "pending").length,
+    [proofs]
+  );
 
   return (
     <div>
