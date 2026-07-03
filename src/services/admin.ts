@@ -203,3 +203,171 @@ export async function uploadProductImage(
 
   return data.publicUrl;
 }
+
+// ─── VIDEO UPLOAD (Supabase Storage) ──────────────────────────
+export async function uploadProductVideo(
+  file: File,
+  productSku: string,
+): Promise<string> {
+  const ext = file.name.split(".").pop();
+  const path = `videos/${productSku}-${Date.now()}.${ext}`;
+
+  const { error } = await supabase.storage
+    .from("media")
+    .upload(path, file, { upsert: true });
+
+  if (error) throw error;
+
+  const { data } = supabase.storage.from("media").getPublicUrl(path);
+  return data.publicUrl;
+}
+
+// ─── PRODUCT VARIATIONS ───────────────────────────────────────
+export async function getProductVariations(productId: string) {
+  const { data, error } = await supabase
+    .from("product_variations")
+    .select("*")
+    .eq("product_id", productId)
+    .order("sort_order");
+  if (error) throw error;
+  return data ?? [];
+}
+
+export async function upsertVariation(variation: Record<string, unknown>) {
+  if (variation.id) {
+    const { error } = await supabase
+      .from("product_variations")
+      .update(variation)
+      .eq("id", variation.id);
+    if (error) throw error;
+  } else {
+    const { error } = await supabase
+      .from("product_variations")
+      .insert(variation);
+    if (error) throw error;
+  }
+}
+
+export async function deleteVariation(id: string) {
+  const { error } = await supabase
+    .from("product_variations")
+    .delete()
+    .eq("id", id);
+  if (error) throw error;
+}
+
+// ─── PRODUCT KITS ─────────────────────────────────────────────
+export async function getProductKitComponents(productId: string) {
+  const { data, error } = await supabase
+    .from("product_kits")
+    .select("*, products!component_product_id(id, name, sku, main_image, price, stock)")
+    .eq("kit_product_id", productId);
+  if (error) throw error;
+  return data ?? [];
+}
+
+export async function upsertKitComponent(kit: Record<string, unknown>) {
+  if (kit.id) {
+    const { error } = await supabase
+      .from("product_kits")
+      .update({ quantity: kit.quantity })
+      .eq("id", kit.id);
+    if (error) throw error;
+  } else {
+    const { error } = await supabase.from("product_kits").insert(kit);
+    if (error) throw error;
+  }
+}
+
+export async function deleteKitComponent(id: string) {
+  const { error } = await supabase.from("product_kits").delete().eq("id", id);
+  if (error) throw error;
+}
+
+// ─── PRODUCT TRANSIT ──────────────────────────────────────────
+export async function getTransitProducts() {
+  const { data, error } = await supabase
+    .from("product_transit")
+    .select("*, products(id, name, sku, main_image, stock)")
+    .neq("status", "Recebido")
+    .order("expected_at", { ascending: true });
+  if (error) throw error;
+  return data ?? [];
+}
+
+export async function confirmTransitReceival(
+  transitId: string,
+  productId: string,
+  qty: number,
+  adminId?: string,
+) {
+  // Update transit record
+  const { error: tErr } = await supabase
+    .from("product_transit")
+    .update({ status: "Recebido", received_at: new Date().toISOString() })
+    .eq("id", transitId);
+  if (tErr) throw tErr;
+
+  // Get current stock
+  const { data: product } = await supabase
+    .from("products")
+    .select("stock, stock_in_transit")
+    .eq("id", productId)
+    .single();
+
+  if (!product) throw new Error("Produto não encontrado");
+
+  const newStock = (product.stock ?? 0) + qty;
+  const newTransit = Math.max(0, (product.stock_in_transit ?? 0) - qty);
+
+  await supabase
+    .from("products")
+    .update({ stock: newStock, stock_in_transit: newTransit })
+    .eq("id", productId);
+
+  await supabase.from("stock_movements").insert({
+    product_id: productId,
+    type: "entrada",
+    qty,
+    qty_before: product.stock,
+    qty_after: newStock,
+    note: `Receção de trânsito (transit_id: ${transitId})`,
+    user_id: adminId,
+  });
+}
+
+// ─── STOCK DASHBOARD ──────────────────────────────────────────
+export async function getStockDashboard() {
+  const { data, error } = await supabase
+    .from("products")
+    .select(
+      `id, name, sku, price, cost_price, stock, stock_available, stock_reserved,
+       stock_in_transit, min_stock, is_active, last_sold_at, categories(name), brands(name)`,
+    )
+    .order("stock", { ascending: true });
+  if (error) throw error;
+
+  const products = data ?? [];
+  const active = products.filter((p) => p.is_active);
+  const outOfStock = active.filter((p) => (p.stock ?? 0) === 0);
+  const lowStock = active.filter(
+    (p) => (p.stock ?? 0) > 0 && (p.stock ?? 0) <= (p.min_stock ?? 5),
+  );
+  const inTransit = products.filter((p) => (p.stock_in_transit ?? 0) > 0);
+  const totalInventoryValue = active.reduce(
+    (acc, p) => acc + (p.cost_price ?? p.price ?? 0) * (p.stock ?? 0),
+    0,
+  );
+
+  return {
+    products,
+    kpis: {
+      total: products.length,
+      active: active.length,
+      outOfStock: outOfStock.length,
+      lowStock: lowStock.length,
+      inTransit: inTransit.length,
+      totalInventoryValue,
+    },
+  };
+}

@@ -5,7 +5,9 @@ import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
 import { toast } from "sonner";
-import { Plus, Edit2, Trash2, X, Save, Loader2, ToggleLeft, ToggleRight } from "lucide-react";
+import { Plus, Edit2, Trash2, X, Save, Loader2, ToggleLeft, ToggleRight, Video } from "lucide-react";
+import { ImageUploader } from "./ImageUploader";
+import { VideoUploader } from "./VideoUploader";
 
 const P = "#6B21A8", DARK = "#0F0B1E", NAVY = "#1A1F6E";
 const inputCls = "w-full border rounded-xl px-4 py-2.5 text-sm outline-none focus:border-primary bg-white";
@@ -34,12 +36,12 @@ async function getBlogAdmin() {
 }
 
 async function upsertBlog(form: any) {
-  const payload = { title: form.title, slug: form.slug || form.title.toLowerCase().replace(/\s+/g, "-").replace(/[^a-z0-9-]/g, ""), excerpt: form.excerpt, body: form.body, image_url: form.image_url, category: form.category, read_time: form.read_time, is_published: form.is_published, is_featured: form.is_featured };
+  const payload = { title: form.title, slug: form.slug || form.title.toLowerCase().replace(/\s+/g, "-").replace(/[^a-z0-9-]/g, ""), excerpt: form.excerpt, body: form.body, image_url: form.image_url, video_url: form.video_url || null, category: form.category, read_time: form.read_time, is_published: form.is_published, is_featured: form.is_featured };
   if (form.id) { const { error } = await supabase.from("blog_posts").update(payload).eq("id", form.id); if (error) throw error; }
   else { const { error } = await supabase.from("blog_posts").insert(payload); if (error) throw error; }
 }
 
-const EMPTY_BLOG = { title: "", slug: "", excerpt: "", body: "", image_url: "", category: "", read_time: "5 min", is_published: false, is_featured: false };
+const EMPTY_BLOG = { title: "", slug: "", excerpt: "", body: "", image_url: "", video_url: "", category: "", read_time: "5 min", is_published: false, is_featured: false };
 
 function BlogForm({ initial, onClose }: any) {
   const qc = useQueryClient();
@@ -56,7 +58,24 @@ function BlogForm({ initial, onClose }: any) {
         </div>
         <div><label className={labelCls}>Resumo (excerpt)</label><textarea value={form.excerpt} onChange={f("excerpt")} rows={2} className={inputCls} /></div>
         <div><label className={labelCls}>Corpo do artigo</label><textarea value={form.body} onChange={f("body")} rows={6} className={inputCls} /></div>
-        <div><label className={labelCls}>URL da imagem</label><input value={form.image_url} onChange={f("image_url")} className={inputCls} placeholder="https://..." />{form.image_url && <img src={form.image_url} alt="" className="mt-2 h-20 object-cover rounded-lg" />}</div>
+        <div>
+          <label className={labelCls}>Imagem de Capa</label>
+          <ImageUploader
+            value={form.image_url}
+            onChange={(url) => setForm((p: any) => ({ ...p, image_url: url }))}
+            folder="blog"
+          />
+        </div>
+        <div>
+          <label className={labelCls} style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+            <Video style={{ width: 12, height: 12 }} /> Vídeo do Artigo (opcional)
+          </label>
+          <p className="text-xs text-gray-400 mb-2">MP4, WebM, MOV ou URL do YouTube/Vimeo</p>
+          <VideoUploader
+            value={form.video_url}
+            onChange={(url) => setForm((p: any) => ({ ...p, video_url: url }))}
+          />
+        </div>
         <div className="flex gap-3">
           {[{ k: "is_published", l: "Publicado" }, { k: "is_featured", l: "Destaque" }].map(({ k, l }) => (
             <button key={k} type="button" onClick={() => setForm((p: any) => ({ ...p, [k]: !p[k] }))}
@@ -101,7 +120,10 @@ export function BlogManager() {
               {p.image_url && <img src={p.image_url} alt="" className="w-14 h-14 object-cover rounded-xl shrink-0" />}
               <div className="flex-1 min-w-0">
                 <div className="font-bold text-sm line-clamp-1" style={{ color: DARK }}>{p.title}</div>
-                <div className="text-xs text-gray-400 mt-0.5">{p.category} · {new Date(p.created_at).toLocaleDateString("pt-PT")}</div>
+                <div className="text-xs text-gray-400 mt-0.5 flex items-center gap-2">
+                  {p.category} · {new Date(p.created_at).toLocaleDateString("pt-PT")}
+                  {p.video_url && <span className="flex items-center gap-0.5 text-purple-500 font-semibold"><Video className="w-3 h-3" /> Vídeo</span>}
+                </div>
               </div>
               <button onClick={() => toggle.mutate(p)} className={`px-3 py-1 rounded-full text-xs font-bold ${p.is_published ? "bg-green-100 text-green-700" : "bg-gray-100 text-gray-500"}`}>{p.is_published ? "Publicado" : "Rascunho"}</button>
               <button onClick={() => setEditing(p)} className="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center hover:bg-blue-100"><Edit2 className="w-3.5 h-3.5" /></button>
@@ -120,15 +142,15 @@ async function getHighlightsAdmin() {
   if (error) throw error; return data ?? [];
 }
 async function upsertHighlight(form: any) {
-  const payload = { title: form.title, excerpt: form.excerpt, body: form.body, image_url: form.image_url, category: form.category, is_published: form.is_published, is_featured: form.is_featured, sort_order: parseInt(form.sort_order) || 0 };
+  const payload = { title: form.title, excerpt: form.excerpt, body: form.body, image_url: form.image_url, video_url: form.video_url || null, category: form.category, is_published: form.is_published, is_featured: form.is_featured, sort_order: parseInt(form.sort_order) || 0 };
   if (form.id) { const { error } = await supabase.from("highlights").update(payload).eq("id", form.id); if (error) throw error; }
   else { const { error } = await supabase.from("highlights").insert(payload); if (error) throw error; }
 }
-const EMPTY_HL = { title: "", excerpt: "", body: "", image_url: "", category: "Institucional", is_published: false, is_featured: false, sort_order: "0" };
+const EMPTY_HL = { title: "", excerpt: "", body: "", image_url: "", video_url: "", category: "Institucional", is_published: false, is_featured: false, sort_order: "0" };
 
 function HighlightForm({ initial, onClose }: any) {
   const qc = useQueryClient();
-  const [form, setForm] = useState(initial ? { ...initial, sort_order: String(initial.sort_order ?? 0) } : EMPTY_HL);
+  const [form, setForm] = useState(initial ? { ...initial, sort_order: String(initial.sort_order ?? 0), video_url: initial.video_url ?? "" } : EMPTY_HL);
   const f = (k: string) => (e: any) => setForm((p: any) => ({ ...p, [k]: e.target.value }));
   const save = useMutation({ mutationFn: () => upsertHighlight(form), onSuccess: () => { qc.invalidateQueries({ queryKey: ["highlights-admin"] }); qc.invalidateQueries({ queryKey: ["highlights"] }); toast.success("Guardado!"); onClose(); }, onError: (e: any) => toast.error(e.message) });
   return (
@@ -141,7 +163,24 @@ function HighlightForm({ initial, onClose }: any) {
         </div>
         <div><label className={labelCls}>Resumo</label><textarea value={form.excerpt} onChange={f("excerpt")} rows={2} className={inputCls} /></div>
         <div><label className={labelCls}>Corpo</label><textarea value={form.body} onChange={f("body")} rows={4} className={inputCls} /></div>
-        <div><label className={labelCls}>URL da imagem</label><input value={form.image_url} onChange={f("image_url")} className={inputCls} />{form.image_url && <img src={form.image_url} alt="" className="mt-2 h-16 object-cover rounded-lg" />}</div>
+        <div>
+          <label className={labelCls}>Imagem</label>
+          <ImageUploader
+            value={form.image_url}
+            onChange={(url) => setForm((p: any) => ({ ...p, image_url: url }))}
+            folder="highlights"
+          />
+        </div>
+        <div>
+          <label className={labelCls} style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+            <Video style={{ width: 12, height: 12 }} /> Vídeo do Acontecimento (opcional)
+          </label>
+          <p className="text-xs text-gray-400 mb-2">MP4, WebM, MOV ou URL do YouTube/Vimeo</p>
+          <VideoUploader
+            value={form.video_url}
+            onChange={(url) => setForm((p: any) => ({ ...p, video_url: url }))}
+          />
+        </div>
         <div className="flex gap-3">
           {[{ k: "is_published", l: "Publicado" }, { k: "is_featured", l: "Destaque" }].map(({ k, l }) => (
             <button key={k} type="button" onClick={() => setForm((p: any) => ({ ...p, [k]: !p[k] }))}
@@ -184,7 +223,10 @@ export function HighlightsManager() {
               {h.image_url && <img src={h.image_url} alt="" className="w-14 h-14 object-cover rounded-xl shrink-0" />}
               <div className="flex-1 min-w-0">
                 <div className="font-bold text-sm line-clamp-1" style={{ color: DARK }}>{h.title}</div>
-                <div className="text-xs text-gray-400 mt-0.5">{h.category}</div>
+                <div className="text-xs text-gray-400 mt-0.5 flex items-center gap-2">
+                  {h.category}
+                  {h.video_url && <span className="flex items-center gap-0.5 text-purple-500 font-semibold"><Video className="w-3 h-3" /> Vídeo</span>}
+                </div>
               </div>
               <button onClick={() => toggle.mutate(h)} className={`px-3 py-1 rounded-full text-xs font-bold ${h.is_published ? "bg-green-100 text-green-700" : "bg-gray-100 text-gray-500"}`}>{h.is_published ? "Publicado" : "Oculto"}</button>
               <button onClick={() => setEditing(h)} className="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center hover:bg-blue-100"><Edit2 className="w-3.5 h-3.5" /></button>

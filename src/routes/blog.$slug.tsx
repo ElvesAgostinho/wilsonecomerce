@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { supabase } from "@/lib/supabase";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, Clock, Tag } from "lucide-react";
+import { ArrowLeft, Clock, Tag, Video } from "lucide-react";
 
 export const Route = createFileRoute("/blog/$slug")({ component: BlogPost });
 
@@ -84,6 +84,30 @@ function BlogPost() {
             {post.excerpt && (
               <p className="text-lg text-gray-600 leading-relaxed mb-8 pb-8 border-b font-medium">{post.excerpt}</p>
             )}
+
+            {/* Vídeo do artigo */}
+            {post.video_url && (() => {
+              const isYT = post.video_url.includes("youtube.com") || post.video_url.includes("youtu.be");
+              const isVM = post.video_url.includes("vimeo.com");
+              const ytMatch = post.video_url.match(/(?:v=|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+              const vmMatch = post.video_url.match(/vimeo\.com\/(\d+)/);
+              return (
+                <div className="mb-8 rounded-2xl overflow-hidden border-2 border-purple-100 shadow-sm">
+                  <div className="bg-purple-50 px-4 py-2 flex items-center gap-2 text-xs font-bold text-purple-700">
+                    <Video className="w-3.5 h-3.5" />
+                    {isYT ? "Vídeo YouTube" : isVM ? "Vídeo Vimeo" : "Vídeo"}
+                  </div>
+                  {isYT && ytMatch ? (
+                    <iframe src={`https://www.youtube.com/embed/${ytMatch[1]}`} className="w-full aspect-video" allowFullScreen title="Video" />
+                  ) : isVM && vmMatch ? (
+                    <iframe src={`https://player.vimeo.com/video/${vmMatch[1]}`} className="w-full aspect-video" allowFullScreen title="Video" />
+                  ) : (
+                    <video src={post.video_url} controls className="w-full aspect-video bg-black" />
+                  )}
+                </div>
+              );
+            })()}
+
             <div className="prose prose-lg max-w-none text-gray-700 leading-relaxed whitespace-pre-wrap">
               {post.body || "Conteúdo em breve."}
             </div>

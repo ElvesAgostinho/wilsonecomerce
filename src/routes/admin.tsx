@@ -11,13 +11,15 @@ import { BrandsManager } from "@/components/admin/BrandsManager";
 import { CouponsManager } from "@/components/admin/CouponsManager";
 import { PaymentsManager } from "@/components/admin/PaymentsManager";
 import { UsersManager } from "@/components/admin/UsersManager";
+import { StockDashboard } from "@/components/admin/StockDashboard";
+import { ImportExportManager } from "@/components/admin/ImportExportManager";
 import { formatKz } from "@/lib/format";
 import { toast } from "sonner";
 import {
   LayoutDashboard, Package, ShoppingBag, Users, FileText, Newspaper,
   Star, Banknote, LogOut, AlertTriangle, Loader2, Check,
   X, Eye, ChevronRight, TrendingUp, BarChart3, Tag, UserCog,
-  Building2, Ticket, Mail, MessageCircle, Lock, Home,
+  Building2, Ticket, Mail, MessageCircle, Lock, Home, Warehouse, ArrowUpDown,
 } from "lucide-react";
 
 export const Route = createFileRoute("/admin")({ component: Admin });
@@ -25,17 +27,19 @@ export const Route = createFileRoute("/admin")({ component: Admin });
 const P = "#6B21A8", GOLD = "#F5C400", DARK = "#0F0B1E", NAVY = "#1A1F6E";
 
 const MENU = [
-  { id: "dashboard",   label: "Dashboard",       Icon: LayoutDashboard },
-  { id: "orders",      label: "Pedidos",          Icon: Package },
-  { id: "products",   label: "Produtos",         Icon: ShoppingBag },
-  { id: "categories", label: "Categorias",       Icon: Tag },
-  { id: "brands",     label: "Marcas",           Icon: Building2 },
-  { id: "coupons",    label: "Cupões",           Icon: Ticket },
-  { id: "payments",   label: "Pagamentos",       Icon: Banknote },
-  { id: "blog",       label: "Blog",             Icon: Newspaper },
-  { id: "highlights", label: "Acontecimentos",   Icon: Star },
-  { id: "quotations", label: "Cotações",         Icon: FileText },
-  { id: "customers",  label: "Utilizadores",     Icon: UserCog },
+  { id: "dashboard",    label: "Dashboard",           Icon: LayoutDashboard },
+  { id: "orders",       label: "Pedidos",              Icon: Package },
+  { id: "products",     label: "Produtos",             Icon: ShoppingBag },
+  { id: "stock",        label: "Stock & Inventário",   Icon: Warehouse },
+  { id: "importexport", label: "Importar / Exportar",  Icon: ArrowUpDown },
+  { id: "categories",   label: "Categorias",           Icon: Tag },
+  { id: "brands",       label: "Marcas",               Icon: Building2 },
+  { id: "coupons",      label: "Cupões",               Icon: Ticket },
+  { id: "payments",     label: "Pagamentos",           Icon: Banknote },
+  { id: "blog",         label: "Blog",                 Icon: Newspaper },
+  { id: "highlights",   label: "Acontecimentos",       Icon: Star },
+  { id: "quotations",   label: "Cotações",             Icon: FileText },
+  { id: "customers",    label: "Utilizadores",         Icon: UserCog },
 ];
 
 const STATUS_COLORS: Record<string, string> = {
@@ -318,6 +322,12 @@ function Admin() {
 
         {/* Cupões */}
         {tab === "coupons" && <CouponsManager />}
+
+        {/* Stock & Inventário */}
+        {tab === "stock" && <StockDashboard />}
+
+        {/* Importar / Exportar */}
+        {tab === "importexport" && <ImportExportManager />}
 
         {/* Pagamentos — componente completo com preview + WhatsApp */}
         {tab === "payments" && <PaymentsManager />}
